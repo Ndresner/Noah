@@ -51,7 +51,7 @@ Q="python3 -I $S/qlik_queries.py --division '<DIV>' --start 2026-08-01 --end 202
 
      The defaults are Subaru St George's. Other stores' op codes differ, so propose lists from `profile` and `ops`, then confirm.
    - **Retail-only CP with contract visits still reported** (Honda reference, Nov 2026): pass the non-retail C labor types (service contract / extended warranty / goodwill / employee) to `--cp-exclude`, and put the contract/ext-warranty/goodwill ones in `--wsc` too. They drop out of the one-line rate but show on Warranty Visits as their own group ("how often did we sell retail work on a Honda Care / extended-warranty claim"). The warranty-visit set is every W-pay labor type plus the `--wsc` types, minus `--pdi`.
-   - Honda Henderson / Honda North, Aug-Oct 2026: oil `B1,OC,FA,FC`; repair `10,DIAG,GEN,GENERAL,CEL,LEAKDIAG,RFR,BAT,R134,R1234`; `--ws W`; `--wsm WSP` (Henderson) / `WSP,WM` (North, WM = Honda Care Maintenance); `--cp-exclude`/`--wsc` Henderson `CHC,CHCC,CXC,CXW`, North `CH,CHC,CGWW` (+`CEMP` excluded only). Neither store uses C split tickets.
+   - Honda Henderson / Honda North, Aug-Oct 2026: oil `B1,OC,FA,FC`; repair `10,DIAG,GEN,GENERAL,CEL,LEAKDIAG,RFR,BAT,R134,R1234`; `--ws W`; `--wsm WSP` (Henderson) / `WSP,WM` (North, WM = Honda Care Maintenance); `--cp-exclude` Henderson `CHC,CHCC,CXC,CXW` with `--wsc CHC,CHCC,CXW` (CXC = employee, confirmed by Noah), North `CH,CHC,CGWW,CEMP` with `--wsc CH,CHC,CGWW` (CEMP = employee). Neither store uses C split tickets.
 
 ## Step 2: Pull the bundles
 
