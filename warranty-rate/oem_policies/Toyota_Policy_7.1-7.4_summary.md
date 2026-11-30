@@ -17,3 +17,11 @@ Source: Toyota Warranty Policy 7.1, 7.2, 7.3 (7/24) and 7.4 (1/26) PDFs, plus th
 - Excluded: scheduled maintenance per Toyota SMG (oil, filters, fluid services, spark plugs, ToyotaCare services), DIO accessories, cosmetic, sublet body/glass, undocumented diagnosis, extended warranty / third-party (whole RO), goodwill, hybrid battery fan/cooling service, inspections, outside-influence cleaning, non-genuine/used parts, tire work, non-Toyota vehicles, personalization, wear items (bulbs, fuses, other belts, wipers); internal, employee/family, rental, other-dealer/body-shop customers.
 - Included exceptions: **alignments (no condition)**, brake pads/rotors, timing/alternator/serpentine belts, documented diagnosis (warning lights, squeak/rattle/leak), keys/fobs, radio/nav data patches, calibrations, damage-related mechanical repairs, rodent-damage repairs, TPMS (unless tied to recent tire work), clutch. "All other services are to be included."
 - State law: 7.1 (flat-rate manual "except as required by State Law"); 7.4 limitations "unless prohibited by state law."
+
+## Findlay Toyota stores – rate status (service manager replies, Nov 30, 2026)
+| Store | Current rate effective | CPI (Option A) | Next increase (Toyota: once per rolling 12 months) |
+|---|---|---|---|
+| Toyota Flagstaff (AZ) | 11/19/2026 (final CPI increase) | term ended with this increase; can file Option B manually | new rate effective no earlier than ~11/19/2027 if the 12 months run from the last increase – confirm with Region whether a CPI step counts; the 120-day RO window and start-date request can start earlier |
+| Toyota Spokane (WA) | April 2026 (manual Option B) | not enrolled (left CPI; increases only 1–3%) | ~April 2027; Ron Passmore files manually each year and got +$13 to +$23 per year for the last three years |
+| Toyota Henderson (NV) | pending reply | pending | |
+| Toyota Prescott (AZ) | pending reply | pending | |
