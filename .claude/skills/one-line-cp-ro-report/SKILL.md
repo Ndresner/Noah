@@ -50,6 +50,8 @@ Q="python3 -I $S/qlik_queries.py --division '<DIV>' --start 2026-08-01 --end 202
      - `--maint`: maintenance op codes.
 
      The defaults are Subaru St George's. Other stores' op codes differ, so propose lists from `profile` and `ops`, then confirm.
+   - **Retail-only CP with contract visits still reported** (Honda reference, Nov 2026): pass the non-retail C labor types (service contract / extended warranty / goodwill / employee) to `--cp-exclude`, and put the contract/ext-warranty/goodwill ones in `--wsc` too. They drop out of the one-line rate but show on Warranty Visits as their own group ("how often did we sell retail work on a Honda Care / extended-warranty claim"). The warranty-visit set is every W-pay labor type plus the `--wsc` types, minus `--pdi`.
+   - Honda Henderson / Honda North, Aug-Oct 2026: oil `B1,OC,FA,FC`; repair `10,DIAG,GEN,GENERAL,CEL,LEAKDIAG,RFR,BAT,R134,R1234`; `--ws W`; `--wsm WSP` (Henderson) / `WSP,WM` (North, WM = Honda Care Maintenance); `--cp-exclude`/`--wsc` Henderson `CHC,CHCC,CXC,CXW`, North `CH,CHC,CGWW` (+`CEMP` excluded only). Neither store uses C split tickets.
 
 ## Step 2: Pull the bundles
 
@@ -126,6 +128,10 @@ Never re-save with openpyxl after recalc.
 - Offer the GM email. Include a "What's in the workbook" section and ask the user to confirm labor-type meanings before sending.
 
 ## Gotchas (from the reference run)
+
+- **Other people's selections leak in.** The RO app is shared; another user's Division/PayType/opened-date selections showed up mid-run (Nov 2026) and changed Aggr-dimension results. Run every call in an alternate state: `qlik_clear_selections(stateName='oneline')` once, then pass `stateName='oneline'` to every `qlik_create_data_object`. Don't clear the default state; it isn't yours.
+- **Technician names without ADP:** the Productivity app (`948ab4f4-bf9d-47d5-b5ba-6565499db705`) Headcounts table has `EmployeeID` (= ADP Position ID), `Employee_FullName` and `JobTitle`; filter `EmployeeID={"<code>*"}` and use JobTitle for the group. Pooled express tech numbers (Henderson 3000, North 2000) aren't in the roster.
+- **`rank_exclude`** in results.json keeps warranty-only / internal advisor codes in the tables but out of the named best/worst call-outs. Best/worst also skip anyone with `min_ros_for_rating` or fewer visits.
 
 - **Close-date set analysis needs M/D/YYYY:** `RO_Header.closedate={">=8/1/2026<=10/31/2026"}`. ISO dates return 0 silently.
 - **Default selections can come back after an engine reset.** The RO app came back with `Year=2026` / `MonthName=Oct 2026`, and `MonthName` is not overridden by a Year/Month set. Clear selections and check the result's `selections` list is empty.

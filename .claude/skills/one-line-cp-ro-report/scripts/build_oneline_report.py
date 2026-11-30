@@ -174,7 +174,7 @@ def build(res, out):
     ONE_TOT = sum(a[1] for a in ADV); MULTI_TOT = sum(a[2] for a in ADV)
     OIL_ONLY = sum(a[6] for a in ADV); OIL_MULTI = sum(a[7] for a in ADV)
     MIN_N = res.get('min_ros_for_rating', 10)
-    MAIN = [a for a in ADV if a[1] + a[2] > MIN_N]
+    MAIN = [a for a in ADV if a[1] + a[2] > MIN_N and a[0] not in res.get('rank_exclude', [])]
     nadv = len(ADV)
 
     wb = Workbook()
@@ -198,10 +198,12 @@ def build(res, out):
     grp_rates = collections.defaultdict(list)
     for t, r in tr.items():
         grp_rates[TECH[t][1]].append(r)
-    rep = {r[0]: r[2] / r[1] for r in REP_ADV if r[1]}
+    RX = set(res.get('rank_exclude', []))  # e.g. internal / house advisor codes kept in tables but not named as best/worst
+    rep = {r[0]: r[2] / r[1] for r in REP_ADV if r[1] > MIN_N and r[0] not in RX}
     rept = {t: m / v for t, v, m, o in REP_TECH if v >= 20}
     low_rept = sorted(rept, key=rept.get)[:2]
-    wsr = {w[0]: w[1][1] / w[1][0] for w in W_ADV if w[1][0]}; wsm = {w[0]: w[3][1] / w[3][0] for w in W_ADV if w[3][0]}
+    wsr = {w[0]: w[1][1] / w[1][0] for w in W_ADV if w[1][0] > MIN_N and w[0] not in RX}
+    wsm = {w[0]: w[3][1] / w[3][0] for w in W_ADV if w[3][0] > MIN_N and w[0] not in RX}
     BEST_WS, BEST_WSM = max(wsr, key=wsr.get), (max(wsm, key=wsm.get) if wsm else None)
     wtot, wcp = sum(w[4] for w in W_ADV), sum(w[5] for w in W_ADV)
     wst, wsc = sum(w[1][0] for w in W_ADV), sum(w[1][1] for w in W_ADV)

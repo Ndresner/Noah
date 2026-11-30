@@ -58,11 +58,14 @@ def build(a):
     DIV = f"Division={{'{a.division}'}}"
     PER = f'RO_Header.closedate={{">={mdy(s)}<={mdy(e)}"}}'
     B = f'{DIV},{PER}'
-    CP = f"{B},PayType.PayType={{'C'}},RO_Detail.laborsale={{\">0\"}}"
-    CPall = f"{B},PayType.PayType={{'C'}}"
+    XC = f",RO_Detail.labortype-={{{q(a.cp_exclude)}}}" if a.cp_exclude else ''  # non-retail C types left out of CP
+    CP = f"{B},PayType.PayType={{'C'}}{XC},RO_Detail.laborsale={{\">0\"}}"
+    CPall = f"{B},PayType.PayType={{'C'}}{XC}"
     OIL, REP, MNT = q(a.oil), q(a.repair), q(a.maint)
     WS, WSC, WSM, PDI = q(a.ws), q(a.wsc), q(a.wsm), q(a.pdi)
-    WALL = f"{B},PayType.PayType={{'W'}},RO_Detail.labortype-={{{PDI}}}"
+    # Warranty visit = any W-pay line (PDI excluded) plus any --wsc type that is a C pay type (e.g. Honda Care).
+    WLT = "RO_Detail.labortype=P({1<PayType.PayType={'W'}>} RO_Detail.labortype)" + (f"+{{{WSC}}}" if WSC else '') + (f"-{{{PDI}}}" if PDI else '')
+    WALL = f"{B},{WLT}"
     hasCP = f'RO_Detail.ronumber=P({{<{CP}>}} RO_Detail.ronumber)'
     flag = {'field': (f"=Aggr(If(Count({{<{CP}>}} %RO_Detail)=1,'1 One line',If(Count({{<{CP}>}} %RO_Detail)>1,'2 Multi-line')),RO_Detail.ronumber)"),
             'label': 'Type'}
@@ -83,7 +86,7 @@ def build(a):
               m('Visits60K', f'Count({{<{CP},RO_Header.mileage={{">=60000"}}>}} distinct RO_Detail.ronumber)'),
               m('Oil30K', f'Count({{<{CP},RO_Detail.opcode={{{OIL}}},RO_Header.mileage={{">=30000"}}>}} distinct RO_Detail.ronumber)')]
         for lab, ms_, me in months(s, e):
-            ms.append(m(lab, f"Count({{<{DIV},RO_Header.closedate={{\">={mdy(ms_)}<={mdy(me)}\"}},PayType.PayType={{'C'}},RO_Detail.laborsale={{\">0\"}}>}} distinct RO_Detail.ronumber)"))
+            ms.append(m(lab, f"Count({{<{DIV},RO_Header.closedate={{\">={mdy(ms_)}<={mdy(me)}\"}},PayType.PayType={{'C'}}{XC},RO_Detail.laborsale={{\">0\"}}>}} distinct RO_Detail.ronumber)"))
         return {'chartType': 'table', 'dimensions': [adv, flag], 'measures': ms, 'sort': [{'target': 'dimension', 'order': 'asc'}],
                 'note': 'advisor JSON: one/multi = Visits by Type; sale_one/sale_multi = CPSale; cp_lines = CPLines (both rows); oil_only = OilVisits on the one-line row, oil_multi on the multi row; month_one/month_multi from the month columns; one_60k = Visits60K (one-line row); oil_only_30k = Oil30K (one-line row). Rows with a null Type are parts-only - ignore.'}
     if b == 'tech':
@@ -159,7 +162,7 @@ def build(a):
         # Originals are stored as numbers: selecting them as values fails, and a long set literal blows up every
         # measure, so the list goes once into a calculated dimension instead.
         dim = {'field': "=If(Match(RO_Detail.ronumber," + ','.join("'" + r + "'" for r in allro) + "),RO_Detail.ronumber)", 'label': 'RO'}
-        X = f"{DIV},PayType.PayType={{'C'}},RO_Detail.laborsale={{\">0\"}}"
+        X = f"{DIV},PayType.PayType={{'C'}}{XC},RO_Detail.laborsale={{\">0\"}}"
         return {'chartType': 'table', 'dimensions': [dim],
                 'measures': [m('Adv', f'Only({{<{DIV}>}} ServiceAdvisor.Name)'), m('CPn', f'Count({{<{X}>}} %RO_Detail)'),
                              m('Oil', f'Count({{<{X},RO_Detail.opcode={{{OIL}}}>}} %RO_Detail)'), m('Rep', f'Count({{<{X},RO_Detail.opcode={{{REP}}}>}} %RO_Detail)'),
@@ -167,11 +170,11 @@ def build(a):
                              m('WS', f'Count({{<{DIV},RO_Detail.labortype={{{WS}}}>}} %RO_Detail)'), m('WSC', f'Count({{<{DIV},RO_Detail.labortype={{{WSC}}}>}} %RO_Detail)'),
                              m('WSM', f'Count({{<{DIV},RO_Detail.labortype={{{WSM}}}>}} %RO_Detail)'),
                              m('Recall', f"Count({{<{DIV},PayType.PayType={{'W'}},RO_Detail.opcode={{'RECALL'}}>}} %RO_Detail)"),
-                             m('CPSale', f"Sum({{<{DIV},PayType.PayType={{'C'}}>}} RO_Detail.laborsale+RO_Detail.partssale)"),
-                             m('CPGross', f"Sum({{<{DIV},PayType.PayType={{'C'}}>}} RO_Detail.laborgross+RO_Detail.partsgross)"),
+                             m('CPSale', f"Sum({{<{DIV},PayType.PayType={{'C'}}{XC}>}} RO_Detail.laborsale+RO_Detail.partssale)"),
+                             m('CPGross', f"Sum({{<{DIV},PayType.PayType={{'C'}}{XC}>}} RO_Detail.laborgross+RO_Detail.partsgross)"),
                              m('CPTech', f"Concat({{<{X}>}} distinct RO_Detail.techno,'/')"),
                              m('RepTech', f"Concat({{<{X},RO_Detail.opcode={{{REP}}}>}} distinct RO_Detail.techno,'/')"),
-                             m('WTech', f"Concat({{<{DIV},PayType.PayType={{'W'}},RO_Detail.labortype-={{{PDI}}}>}} distinct RO_Detail.techno,'/')"),
+                             m('WTech', f"Concat({{<{DIV},{WLT}>}} distinct RO_Detail.techno,'/')"),
                              m('Close', f"Date(Only({{<{DIV}>}} RO_Header.closedate),'YYYY-MM-DD')")],
                 'sort': [{'target': 'dimension', 'order': 'asc'}],
                 'note': 'Page with qlik_get_chart_data. results.json split_rows = one list per row in this column order; replace NaN techs with "".'}
@@ -186,6 +189,7 @@ def main():
     ap.add_argument('--bundle', required=True)
     for k, v in D.items():
         ap.add_argument('--' + k, default=v)
+    ap.add_argument('--cp-exclude', default='', help='C labor types to leave out of customer pay (e.g. service contract, extended warranty, goodwill, employee). Put contract/ext-warranty types in --wsc too so they still report on Warranty Visits.')
     ap.add_argument('--top', type=int, default=25)
     ap.add_argument('--c-list')
     ap.add_argument('--out')
