@@ -25,3 +25,10 @@ Source: Toyota Warranty Policy 7.1, 7.2, 7.3 (7/24) and 7.4 (1/26) PDFs, plus th
 | Toyota Spokane (WA) | April 2026 (manual Option B) | not enrolled (left CPI; increases only 1–3%) | ~April 2027; Ron Passmore files manually each year and got +$13 to +$23 per year for the last three years |
 | Toyota Henderson (NV) | 12/8/2025 | CPI term 11/8/2022–11/8/2025; DSPM checking whether locked in for another 3 years (12/8/2025 step may have been CPI – asked) | 12/8/2026 if not on CPI |
 | Toyota Prescott (AZ) | pending reply | pending | |
+
+## What-if: Toyota Henderson Option B vs. 2.7% CPI (Dec 1, 2026)
+`scripts/toyota_74_whatif.py`, Qlik CP lines Aug 3 – Nov 30, 2026 (120 days), customer pay = CTC + CTCM (assumed; CTCS/CTAC/CTSC/CTCP/CNON unconfirmed – adding them changes little), Toyota vehicles only, first 30 qualified ROs from every possible start date (101 tested).
+- Current warranty rate (Qlik W lines) $197.71; with 2.7% CPI **$203.05** (≈ +$105K/yr on ~19,700 warranty hrs).
+- Option B 30-RO ELR: best $194.94 (Aug 3 start), median $166.48, latest $136.78, low $128.76. **No start date beats the CPI rate**; most would cut the rate.
+- Why: qualified repair lines run $194.62/hr, but alignments (~3,500 CP hrs at $117.79) and batteries ($138.45) count under Toyota 7.4 and pull the average down. Even excluding alignments the blend is ~$187.5.
+- Verdict: stay on CPI this year. Option B only competes if alignment and battery pricing move toward the door rate.
