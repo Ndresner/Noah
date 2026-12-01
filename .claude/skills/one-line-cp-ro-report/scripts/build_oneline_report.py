@@ -24,6 +24,9 @@ T = Font(bold=True, size=14, color=NAVY); B = Font(bold=True); SEC = Font(bold=T
 NOTE = Font(italic=True, color='595959')
 RED = PatternFill('solid', fgColor='FFC7CE'); YEL = PatternFill('solid', fgColor='FFEB9C'); GRN = PatternFill('solid', fgColor='C6EFCE')
 GREY = PatternFill('solid', fgColor='D9D9D9'); INPUT = PatternFill('solid', fgColor='DDEBF7')
+# Conditional-format fills: Excel reads a CF (dxf) solid fill from bgColor, so set both colours with an opaque alpha.
+cff = lambda h: PatternFill(fill_type='solid', start_color='FF' + h, end_color='FF' + h)
+CF_RED, CF_YEL, CF_GRN, CF_GREY = cff('FFC7CE'), cff('FFEB9C'), cff('C6EFCE'), cff('D9D9D9')
 thin = Side(style='thin', color='BFBFBF'); BOX = Border(top=thin, bottom=thin, left=thin, right=thin)
 PCT, USD, N0 = '0.0%', '$#,##0', '#,##0'
 
@@ -51,14 +54,14 @@ def note(ws, r, text, ncols, h=45):
 
 def rate_cf(ws, rng, first, good, bad, low_is_good=True):
     if low_is_good:
-        rules = [(f'{first}>={bad}', RED), (f'AND({first}>{good},{first}<{bad})', YEL), (f'{first}<={good}', GRN)]
+        rules = [(f'{first}>={bad}', CF_RED), (f'AND({first}>{good},{first}<{bad})', CF_YEL), (f'{first}<={good}', CF_GRN)]
     else:
-        rules = [(f'{first}<{bad}', RED), (f'AND({first}>={bad},{first}<{good})', YEL), (f'{first}>={good}', GRN)]
+        rules = [(f'{first}<{bad}', CF_RED), (f'AND({first}>={bad},{first}<{good})', CF_YEL), (f'{first}>={good}', CF_GRN)]
     for f, fill in rules:
         ws.conditional_formatting.add(rng, FormulaRule(formula=[f'AND(ISNUMBER({first}),{f})'], fill=fill))
 
 
-TIERS = [('Top tier', GRN), ('Middle tier', YEL), ('Bottom tier', RED), ('Not ranked', GREY)]
+TIERS = [('Top tier', CF_GRN), ('Middle tier', CF_YEL), ('Bottom tier', CF_RED), ('Not ranked', CF_GREY)]
 PEOPLE_SKIP = ('Express pool', 'Not in roster')
 
 
