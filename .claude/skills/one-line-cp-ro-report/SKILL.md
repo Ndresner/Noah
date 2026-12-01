@@ -112,6 +112,8 @@ Never re-save with openpyxl after recalc.
 | Opportunity | Oil-change add-on value, with editable inputs |
 | Definitions | How each number was built, and the limitations |
 
+Every people table (By Advisor, Monthly Trend, By Technician, Repair Visits, Warranty Visits) is sorted best to worst with a Rank and a Level column. Level = thirds of the ranked list (Top / Middle / Bottom tier, green / yellow / red), and the ranked rate cell is shaded to match. Technicians are ranked within their group. Not ranked (grey): low volume, `rank_exclude` names, pooled/house tech numbers.
+
 **Don't commit** results.json or the workbook. They name advisors and technicians.
 
 ## Step 5: Deliver

@@ -58,6 +58,34 @@ def rate_cf(ws, rng, first, good, bad, low_is_good=True):
         ws.conditional_formatting.add(rng, FormulaRule(formula=[f'AND(ISNUMBER({first}),{f})'], fill=fill))
 
 
+TIERS = [('Top tier', GRN), ('Middle tier', YEL), ('Bottom tier', RED), ('Not ranked', GREY)]
+PEOPLE_SKIP = ('Express pool', 'Not in roster')
+
+
+def ranker(rates, higher_better):
+    """rates: {key: rate} for eligible rows only -> {key: (rank, n, tier)}. Ties share a rank; tiers = thirds of the ranked list."""
+    rates = {k: round(v, 4) for k, v in rates.items()}
+    n = len(rates); third = max(1, round(n / 3)); out = {}
+    for k, v in rates.items():
+        r = 1 + sum(1 for o in rates.values() if (o > v if higher_better else o < v))
+        out[k] = (r, n, 'Top tier' if r <= third else ('Bottom tier' if r > n - third else 'Middle tier'))
+    return out
+
+
+def tier_cf(ws, level_col, r0, r1, cols):
+    """Colour the Level column and the ranked rate column(s) from the Level text."""
+    if r1 < r0:
+        return
+    for col in [level_col] + list(cols):
+        for txt, fill in TIERS:
+            ws.conditional_formatting.add(f'{col}{r0}:{col}{r1}', FormulaRule(formula=[f'${level_col}{r0}="{txt}"'], fill=fill))
+
+
+def put_rank(ws, rr, col, info):
+    c = ws.cell(rr, col, info[0] if info else '-'); c.border = BOX; c.alignment = Alignment(horizontal='center')
+    c = ws.cell(rr, col + 1, info[2] if info else 'Not ranked'); c.border = BOX
+
+
 def first_last(n):
     p = n.split()
     return p[0] + ' ' + p[-1] if len(p) > 1 else n
@@ -175,6 +203,8 @@ def build(res, out):
     OIL_ONLY = sum(a[6] for a in ADV); OIL_MULTI = sum(a[7] for a in ADV)
     MIN_N = res.get('min_ros_for_rating', 10)
     MAIN = [a for a in ADV if a[1] + a[2] > MIN_N and a[0] not in res.get('rank_exclude', [])]
+    RANK_NOTE = (f'Rank and level compare each person with their peers on this tab: the ranked list is split into thirds (Top tier = green, Middle = yellow, Bottom = red). '
+                 f'Not ranked (grey) = {MIN_N} or fewer visits for advisors / under 20 for technicians, managers and house codes listed on the Definitions tab, and pooled tech numbers. Tables are sorted by rank.')
     nadv = len(ADV)
 
     wb = Workbook()
@@ -233,7 +263,7 @@ def build(res, out):
     r0 = 9 + len(FIND)
     ws.cell(r0, 1, 'One-line rate by advisor').font = SEC
     hdr(ws, r0 + 1, ['Advisor', 'One-line rate', 'Oil change only rate'])
-    for i, a in enumerate(MAIN):
+    for i, a in enumerate(sorted(MAIN, key=lambda a: a[1] / (a[1] + a[2]))):
         rr = r0 + 2 + i
         ws.cell(rr, 1, a[0]).border = BOX
         c = ws.cell(rr, 2, round(a[1] / (a[1] + a[2]), 4)); c.number_format = PCT; c.border = BOX
@@ -249,15 +279,20 @@ def build(res, out):
     # ---------------- By Advisor ----------------
     ws = wb.create_sheet('By Advisor')
     title(ws, 'One-line customer-pay visits by service advisor', f'Advisor on the RO header, {per["label"]}')
+    RK1 = ranker({a[0]: a[1] / (a[1] + a[2]) for a in MAIN}, False)
+    RK2 = ranker({a[0]: a[6] / (a[6] + a[7]) for a in MAIN if a[6] + a[7] > MIN_N}, False)
     hdr(ws, 4, ['Advisor', 'CP visits', 'One-line visits', 'One-line rate', 'Multi-line visits', 'Avg CP sale one-line', 'Avg CP sale multi-line',
-                'CP lines per visit', 'Oil-change visits', 'Oil change only', 'Oil change only rate', 'One-line 60K+ miles', 'Oil-only 30K+ miles'])
-    for i, a in enumerate(ADV):
+                'CP lines per visit', 'Oil-change visits', 'Oil change only', 'Oil change only rate', 'One-line 60K+ miles', 'Oil-only 30K+ miles',
+                f'One-line rank (of {len(RK1)})', 'One-line level', f'Oil-only rank (of {len(RK2)})', 'Oil-only level'])
+    ADV_S = sorted(ADV, key=lambda a: (a[0] not in RK1, RK1.get(a[0], (0,))[0], a[0]))
+    for i, a in enumerate(ADV_S):
         rr = 5 + i
         vals = [a[0], f'=C{rr}+E{rr}', a[1], f'=C{rr}/B{rr}', a[2], f'=IFERROR({round(a[3], 2)}/C{rr},0)', f'=IFERROR({round(a[4], 2)}/E{rr},0)',
                 f'={a[5]}/B{rr}', a[6] + a[7], a[6], f'=IFERROR(J{rr}/I{rr},"")', a[10], a[11]]
         for j, v in enumerate(vals, 1):
             c = ws.cell(rr, j, v); c.border = BOX
             c.number_format = {4: PCT, 6: USD, 7: USD, 8: '0.00', 11: PCT}.get(j, N0)
+        put_rank(ws, rr, 14, RK1.get(a[0])); put_rank(ws, rr, 16, RK2.get(a[0]))
     rt = 5 + nadv
     ws.cell(rt, 1, 'Store total').font = B
     for j in (2, 3, 5, 9, 10, 12, 13):
@@ -265,22 +300,21 @@ def build(res, out):
     for j, f, fm in [(4, f'=C{rt}/B{rt}', PCT), (11, f'=J{rt}/I{rt}', PCT), (6, f'={round(sum(a[3] for a in ADV), 2)}/C{rt}', USD),
                      (7, f'={round(sum(a[4] for a in ADV), 2)}/E{rt}', USD), (8, f'={sum(a[5] for a in ADV)}/B{rt}', '0.00')]:
         c = ws.cell(rt, j, f); c.font = B; c.number_format = fm
-    for j in range(1, 14): ws.cell(rt, j).fill = GREY
+    for j in range(1, 18): ws.cell(rt, j).fill = GREY
     th = res.get('thresholds', {})
     t1, t2 = th.get('one_line', [0.55, 0.62]), th.get('oil_only', [0.50, 0.60])
-    rate_cf(ws, f'D5:D{rt - 1}', 'D5', *t1); rate_cf(ws, f'K5:K{rt - 1}', 'K5', *t2)
-    note(ws, rt + 2, f'Shading: one-line rate green <={t1[0]:.0%}, red >={t1[1]:.0%}; oil-change-only rate green <={t2[0]:.0%}, red >={t2[1]:.0%}. Discussion thresholds, not a Findlay standard. '
-                     f'Oil-change visits = visits with a customer-pay {lab["oil_ops"]} line.', 13, 45)
-    widths(ws, [20, 9, 10, 10, 10, 12, 12, 10, 11, 11, 11, 13, 13])
+    tier_cf(ws, 'O', 5, rt - 1, ['D']); tier_cf(ws, 'Q', 5, rt - 1, ['K'])
+    note(ws, rt + 2, RANK_NOTE + f' Ranked on one-line rate and oil-change-only rate (lower is better). Oil-change visits = visits with a customer-pay {lab["oil_ops"]} line.', 17, 45)
+    widths(ws, [22, 9, 10, 10, 10, 12, 12, 10, 11, 11, 11, 13, 13, 11, 13, 11, 13])
 
     # ---------------- Monthly ----------------
     ws = wb.create_sheet('Monthly Trend')
-    title(ws, 'One-line rate by month', 'Is it getting better or worse?')
+    title(ws, 'One-line rate by month', 'Is it getting better or worse? Advisors in the same order as By Advisor (best to worst one-line rate for the period).')
     cols = ['Advisor']
     for mlab in months:
         cols += [f'{mlab} one-line', f'{mlab} CP visits', f'{mlab} rate']
     hdr(ws, 4, cols)
-    for i, a in enumerate(ADV):
+    for i, a in enumerate(ADV_S):
         rr = 5 + i
         ws.cell(rr, 1, a[0]).border = BOX
         for m in range(nm):
@@ -305,21 +339,30 @@ def build(res, out):
     lc.set_categories(Reference(ws, min_col=1, min_row=rt + 3, max_row=rt + 2 + nm))
     lc.y_axis.numFmt = '0%'; lc.legend = None; lc.height = 7; lc.width = 14
     ws.add_chart(lc, f'D{rt + 2}')
-    widths(ws, [20] + [11, 11, 10] * nm)
+    widths(ws, [22] + [11, 11, 10] * nm)
 
     # ---------------- By Technician ----------------
     ws = wb.create_sheet('By Technician')
     title(ws, 'One-line customer-pay visits by technician', 'Visits where the technician worked a customer-pay line. A multi-line visit counts for every tech who worked on it.')
-    hdr(ws, 4, ['Technician', 'Tech #', 'Group', 'CP visits worked', 'One-line visits', 'One-line rate', 'Oil-change visits', 'Oil change only', 'Oil change only rate'])
-    for i, (tn, (nmn, grp, one, multi, o1, om)) in enumerate(TECH.items()):
+    person = lambda t: TECH[t][0] and not TECH[t][0].startswith(PEOPLE_SKIP) and TECH[t][1] != 'Unmapped'
+    GORD = {'Line': 0, 'Shop Foreman': 1, 'Express': 2}
+    TRK = {}
+    for g in set(v[1] for v in TECH.values()):
+        TRK.update(ranker({t: v[2] / (v[2] + v[3]) for t, v in TECH.items() if v[1] == g and person(t) and v[2] + v[3] >= 20}, False))
+    hdr(ws, 4, ['Technician', 'Tech #', 'Group', 'CP visits worked', 'One-line visits', 'One-line rate', 'Oil-change visits', 'Oil change only', 'Oil change only rate',
+                'Rank in group', 'Level in group'])
+    TS = sorted(TECH.items(), key=lambda kv: (GORD.get(kv[1][1], 9), kv[0] not in TRK, TRK.get(kv[0], (0,))[0], kv[1][0]))
+    for i, (tn, (nmn, grp, one, multi, o1, om)) in enumerate(TS):
         rr = 5 + i
         vals = [nmn, tn, grp, one + multi, one, f'=IFERROR(E{rr}/D{rr},"")', o1 + om, o1, f'=IFERROR(H{rr}/G{rr},"")']
         for j, v in enumerate(vals, 1):
             c = ws.cell(rr, j, v); c.border = BOX
             if j in (6, 9): c.number_format = PCT
-    note(ws, 6 + len(TECH), 'Technicians do not control what is sold, but their multi-point inspection findings feed the advisor\'s recommendations. Express/lube techs are mostly given oil changes, so their one-line rates are naturally higher. '
-                            'Compare within a group. Catch-all tech codes (e.g. 999, MULT) are omitted.', 9, 45)
-    widths(ws, [22, 9, 16, 12, 11, 11, 13, 12, 13])
+        put_rank(ws, rr, 10, TRK.get(tn))
+    tier_cf(ws, 'K', 5, 4 + len(TS), ['F'])
+    note(ws, 6 + len(TECH), 'Technicians do not control what is sold, but their multi-point inspection findings feed the advisor\'s recommendations. Express/lube techs are mostly given oil changes, so their one-line rates are naturally higher, '
+                            'so technicians are ranked only within their group (lower one-line rate is better). Catch-all tech codes (e.g. 999, MULT) are omitted. ' + RANK_NOTE, 11, 60)
+    widths(ws, [24, 9, 13, 12, 11, 11, 13, 12, 13, 10, 13])
 
     # ---------------- What was the one line ----------------
     ws = wb.create_sheet('What Was the One Line')
@@ -340,44 +383,55 @@ def build(res, out):
     title(ws, 'When a customer comes in for a repair, is maintenance recommended and sold?',
           f'Repair visit = CP visit with a repair/diagnostic line ({lab["repair_ops"]}). Maintenance = any CP maintenance line on the same visit.')
     ws.cell(4, 1, 'By advisor').font = SEC
-    hdr(ws, 5, ['Advisor', 'Repair visits', 'Also sold maintenance', 'Maintenance attach rate', 'No maintenance sold', 'One-line repair visits', 'One-line rate', 'Avg CP sale per repair visit', 'Avg mileage'])
+    RRK = ranker({r[0]: r[2] / r[1] for r in REP_ADV if r[1] > MIN_N and r[0] not in RX}, True)
+    hdr(ws, 5, ['Advisor', 'Repair visits', 'Also sold maintenance', 'Maintenance attach rate', 'No maintenance sold', 'One-line repair visits', 'One-line rate', 'Avg CP sale per repair visit', 'Avg mileage',
+                f'Rank (of {len(RRK)})', 'Level'])
+    REP_ADV = sorted(REP_ADV, key=lambda r: (r[0] not in RRK, RRK.get(r[0], (0,))[0], r[0]))
     for i, (a, n, m, o, sale, mi) in enumerate(REP_ADV):
         rr = 6 + i
         vals = [a, n, m, f'=IFERROR(C{rr}/B{rr},"")', f'=B{rr}-C{rr}', o, f'=IFERROR(F{rr}/B{rr},"")', f'=IFERROR({round(sale, 2)}/B{rr},"")', mi]
         for j, v in enumerate(vals, 1):
             c = ws.cell(rr, j, v); c.border = BOX
             c.number_format = {4: PCT, 7: PCT, 8: USD, 9: N0}.get(j, N0 if j > 1 else 'General')
+        put_rank(ws, rr, 10, RRK.get(a))
     rt = 6 + len(REP_ADV)
     ws.cell(rt, 1, 'Store').font = B
     for j in (2, 3, 5, 6):
         col = get_column_letter(j); c = ws.cell(rt, j, f'=SUM({col}6:{col}{rt - 1})'); c.font = B
     for j, f, fm in [(4, f'=C{rt}/B{rt}', PCT), (7, f'=F{rt}/B{rt}', PCT), (8, f'={round(sum(r[4] for r in REP_ADV), 2)}/B{rt}', USD)]:
         c = ws.cell(rt, j, f); c.font = B; c.number_format = fm
-    for j in range(1, 10): ws.cell(rt, j).fill = GREY
+    for j in range(1, 12): ws.cell(rt, j).fill = GREY
     t3 = th.get('attach', [0.50, 0.45])
-    rate_cf(ws, f'D6:D{rt - 1}', 'D6', t3[0], t3[1], low_is_good=False)
+    tier_cf(ws, 'K', 6, rt - 1, ['D'])
     r = rt + 2
     ws.cell(r, 1, 'By technician (the tech who did the repair)').font = SEC
-    hdr(ws, r + 1, ['Technician', 'Tech #', 'Group', 'Repair visits', 'Also sold maintenance', 'Maintenance attach rate', 'Repair only (no other CP work)'])
+    RTK = {}
+    for g in set(v[1] for v in TECH.values()):
+        RTK.update(ranker({t: m / n for t, n, m, o in REP_TECH if t in TECH and TECH[t][1] == g and person(t) and n >= 20}, True))
+    hdr(ws, r + 1, ['Technician', 'Tech #', 'Group', 'Repair visits', 'Also sold maintenance', 'Maintenance attach rate', 'Repair only (no other CP work)', 'Rank in group', 'Level in group'])
+    REP_TECH = sorted(REP_TECH, key=lambda x: (GORD.get(TECH.get(x[0], ('', ''))[1], 9), x[0] not in RTK, RTK.get(x[0], (0,))[0], -x[1]))
     for i, (tn, n, m, o) in enumerate(REP_TECH):
         rr = r + 2 + i
         vals = [TECH.get(tn, (tn, ''))[0], tn, TECH.get(tn, ('', ''))[1], n, m, f'=IFERROR(E{rr}/D{rr},"")', o]
         for j, v in enumerate(vals, 1):
             c = ws.cell(rr, j, v); c.border = BOX
             if j == 6: c.number_format = PCT
+        put_rank(ws, rr, 8, RTK.get(tn))
     f0, f1 = r + 2, r + 1 + len(REP_TECH)
-    rate_cf(ws, f'F{f0}:F{f1}', f'F{f0}', t3[0], t3[1], low_is_good=False)
-    note(ws, f1 + 2, f'Maintenance attach rate = share of repair visits where at least one customer-pay maintenance line was also sold (any technician). Shading: green >= {t3[0]:.0%}, red < {t3[1]:.0%} (discussion thresholds). '
-                     'Technician rates reflect MPI findings and recommendations; the advisor decides what is presented. Small samples (under 20 visits) are not shown in the findings.', 9, 45)
-    widths(ws, [20, 10, 16, 12, 12, 12, 14, 14, 11])
+    tier_cf(ws, 'I', f0, f1, ['F'])
+    note(ws, f1 + 2, 'Maintenance attach rate = share of repair visits where at least one customer-pay maintenance line was also sold (any technician); higher is better. '
+                     'Technician rates reflect MPI findings and recommendations; the advisor decides what is presented. ' + RANK_NOTE, 11, 60)
+    widths(ws, [24, 10, 16, 12, 12, 12, 14, 14, 11, 11, 13])
 
     # ---------------- Warranty Visits ----------------
     ws = wb.create_sheet('Warranty Visits')
     title(ws, 'When a customer comes in for free warranty work, do we sell anything?',
           f'Visits with a warranty line ({lab["ws"]}: {lab["ws_types"]}; {lab["wsc"]}: {lab["wsc_types"]}; {lab["wsm"]}: {lab["wsm_types"]}; PDI excluded) that also had a customer-pay line with labor')
     ws.cell(4, 1, 'By advisor').font = SEC
+    WRK = ranker({w[0]: w[5] / w[4] for w in W_ADV if w[4] > MIN_N and w[0] not in RX}, True)
     hdr(ws, 5, ['Advisor', 'Warranty visits', 'With CP work', 'CP rate', f'{lab["ws"]} visits', 'With CP', 'Rate', f'{lab["wsc"]} visits', 'With CP', 'Rate',
-                f'{lab["wsm"]} visits', 'With CP', 'Rate', 'Recall visits', 'With CP', 'CP sale on these visits', 'CP gross'])
+                f'{lab["wsm"]} visits', 'With CP', 'Rate', 'Recall visits', 'With CP', 'CP sale on these visits', 'CP gross', f'Rank (of {len(WRK)})', 'Level'])
+    W_ADV = sorted(W_ADV, key=lambda w: (w[0] not in WRK, WRK.get(w[0], (0,))[0], w[0]))
     for i, w in enumerate(W_ADV):
         rr = 6 + i
         vals = [w[0], w[4], w[5], f'=IFERROR(C{rr}/B{rr},"")', w[1][0], w[1][1], f'=IFERROR(F{rr}/E{rr},"")', w[2][0], w[2][1], f'=IFERROR(I{rr}/H{rr},"")',
@@ -385,22 +439,30 @@ def build(res, out):
         for j, v in enumerate(vals, 1):
             c = ws.cell(rr, j, v); c.border = BOX
             c.number_format = PCT if j in (4, 7, 10, 13) else (USD if j >= 16 else N0)
+        put_rank(ws, rr, 18, WRK.get(w[0]))
     rt = 6 + len(W_ADV)
+    tier_cf(ws, 'S', 6, rt - 1, ['D'])
     ws.cell(rt, 1, 'Store').font = B
     for j in (2, 3, 5, 6, 8, 9, 11, 12, 14, 15, 16, 17):
         col = get_column_letter(j); c = ws.cell(rt, j, f'=SUM({col}6:{col}{rt - 1})'); c.font = B; c.number_format = USD if j >= 16 else N0
     for j, (a, b) in {4: ('C', 'B'), 7: ('F', 'E'), 10: ('I', 'H'), 13: ('L', 'K')}.items():
         c = ws.cell(rt, j, f'=IFERROR({a}{rt}/{b}{rt},"")'); c.font = B; c.number_format = PCT
-    for j in range(1, 18): ws.cell(rt, j).fill = GREY
+    for j in range(1, 20): ws.cell(rt, j).fill = GREY
     r = rt + 2
     ws.cell(r, 1, 'By technician (the tech on the warranty line)').font = SEC
-    hdr(ws, r + 1, ['Technician', 'Tech #', 'Group', f'{lab["ws"]} / {lab["wsc"]} visits', 'With CP', 'Rate', f'{lab["wsm"]} visits', 'With CP', 'Rate'])
+    WTK = {}
+    for g in set(v[1] for v in TECH.values()):
+        WTK.update(ranker({t: b / a for t, a, b, c_, d_ in W_TECH if t in TECH and TECH[t][1] == g and person(t) and a >= 20}, True))
+    hdr(ws, r + 1, ['Technician', 'Tech #', 'Group', f'{lab["ws"]} / {lab["wsc"]} visits', 'With CP', 'Rate', f'{lab["wsm"]} visits', 'With CP', 'Rate', 'Rank in group', 'Level in group'])
+    W_TECH = sorted(W_TECH, key=lambda x: (GORD.get(TECH.get(x[0], ('', ''))[1], 9), x[0] not in WTK, WTK.get(x[0], (0,))[0], -x[1]))
     for i, (tn, a, b, c_, d_) in enumerate(W_TECH):
         rr = r + 2 + i
         vals = [TECH.get(tn, (tn, ''))[0], tn, TECH.get(tn, ('', ''))[1], a, b, f'=IFERROR(E{rr}/D{rr},"")', c_, d_, f'=IFERROR(H{rr}/G{rr},"")']
         for j, v in enumerate(vals, 1):
             cc = ws.cell(rr, j, v); cc.border = BOX
             if j in (6, 9): cc.number_format = PCT
+        put_rank(ws, rr, 10, WTK.get(tn))
+    tier_cf(ws, 'K', r + 2, r + 1 + len(W_TECH), ['F'])
     r = r + 3 + len(W_TECH)
     ws.cell(r, 1, 'Opportunity (edit blue cells)').font = SEC
     rows = [(f'{lab["ws"]} visits per period', wst, N0, False), ('Current CP rate', round(wsc / wst, 4) if wst else 0, PCT, False),
@@ -419,8 +481,9 @@ def build(res, out):
     ws.cell(a0 + 9, 2, f'=B{a0 + 6}*B{a0 + 7}*B{a0 + 8}*{12 / nm:g}'); ws.cell(a0 + 9, 1).font = B; ws.cell(a0 + 9, 2).font = B
     wsct, wscc = sum(w[2][0] for w in W_ADV), sum(w[2][1] for w in W_ADV)
     note(ws, a0 + 11, 'Qlik does not carry CDK line letters (A-Z) and each line\'s booked time is the RO open time, so the report shows whether any customer-pay work was sold on the visit, not when it was added. '
-                      f'{lab["wsc"]} visits ({wscc / wsct:.0%} with CP) are left out of the opportunity.' if wsct else '', 9, 60)
-    widths(ws, [26, 11, 10, 9, 13, 9, 9, 12, 9, 9, 13, 9, 9, 9, 9, 13, 11])
+                      + (f'{lab["wsc"]} visits ({wscc / wsct:.0%} with CP) are left out of the opportunity. ' if wsct else '')
+                      + 'Advisors are ranked on the overall CP rate (higher is better); technicians on the repair-type rate, within their group. ' + RANK_NOTE, 11, 75)
+    widths(ws, [26, 11, 10, 9, 13, 9, 9, 12, 9, 9, 13, 9, 9, 9, 9, 13, 11, 10, 13])
 
     # ---------------- Opportunity ----------------
     ws = wb.create_sheet('Opportunity')
