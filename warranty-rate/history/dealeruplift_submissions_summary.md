@@ -44,3 +44,6 @@ Chevrolet Labor R7 11/16; Chrysler Post Falls Labor R7 11/16; Honda Flagstaff La
 - Nissan typically responds within 24-48 hours on labor (Mike McGuire). Hyundai now requires a portal submission with store credentials and 2FA.
 - Labor projects need a store Labor Worksheet (LWS); at Nissan Henderson an updated LWS changed the value by about $76K/yr.
 - No email stated a sample size or RO count for Honda Henderson or Honda North 2026. Noah requested this detail from Jeff on 2026-11-24, with no reply yet.
+
+## Monthly uplift fees billed Dec 1, 2026
+23 invoices (10% of monthly uplift, one per store × labor/parts) totaling **$23,941** for the month – about **$287K/yr** at this run rate, before submission fees ($2,250 each). Largest: Chevrolet labor $3,499 and parts $3,150; Honda North parts $2,670; Nissan Henderson labor $1,719.

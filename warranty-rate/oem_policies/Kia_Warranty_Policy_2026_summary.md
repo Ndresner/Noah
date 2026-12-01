@@ -40,6 +40,13 @@ This is the labor rate / parts markup policy that was missing from Section 7.
 - Claims/chargebacks: supporting documentation must be retained; KUS may deny or charge back. No look-back period stated in Section 7.
 
 ## Open items
-- Why DealerUplift says Kia Las Vegas can't file for parts (asked Nov 30); Section 10.5 does provide a parts markup route under state law.
 - WCPM (Warranty Claims Processing Manual, referenced in 7.13) – may hold reimbursement detail.
 - Current Kia St George / Kia Las Vegas warranty labor rate and parts handling/markup on file.
+
+## Kia in Nevada – parts markup (DealerUplift General Counsel, Dec 1, 2026)
+- Kia will not raise warranty parts markup in Nevada (also Texas and Kentucky, similar statutes). NRS 482.36385 sets the retail floor but gives no method (no RO sample, calculation or qualifying-RO definition), so Kia rejects a markup averaged from a CP RO sample and says its cost + 40% already meets the statute. Ford takes the same position.
+- Kia's alternative: the Supplemental Reimbursement Procedure – form WRTY134 per warranty claim, backed by five CP ROs for the same part number. DealerUplift's sizing for Kia Las Vegas (Jun 1 – Nov 24, 2026): $756K warranty parts cost; 93% of it on part numbers never sold to CP customers; only ~$5,350 recoverable, ~1,000 claims/yr. Not worth doing.
+- For scale: qualifying CP parts ran ~90% markup vs Kia's 40% – roughly $750K/yr at stake if the statute allowed a sample method.
+- Kia denied submissions as recently as 2025; Kia St George (Utah) approvals started once Utah added the 100-RO method.
+- DealerUplift's COO is working with the Nevada dealer association on a 2027 legislative fix. Until then a standard submission would be denied; only other route is outside counsel.
+- Labor is not affected (Kia LV labor prelim $222.26, Nov 30).

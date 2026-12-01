@@ -309,3 +309,6 @@ penalty, or both.
 1543 ) 
 
  Restrictions on Monopolistic Financing
+
+## Manufacturer readings on record
+- Kia and Ford (per DealerUplift General Counsel, Dec 1, 2026): because the statute has no RO sample or calculation method, they refuse markup requests calculated from CP RO samples; Kia offers only per-claim supplemental reimbursement (WRTY134, five CP ROs per part). A statutory amendment adding a 100-RO method is being pursued for the 2027 session via the Nevada dealer association.
