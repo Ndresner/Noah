@@ -114,7 +114,7 @@ NAME = {("HONDA HENDERSON", None): "Findlay Honda Henderson", ("HONDA NORTH", No
         ("LR LV", "JAGU"): "Jaguar Las Vegas", ("SUBARU ST GEORGE", None): "Findlay Subaru St George", ("KIA ST GEORGE", None): "Findlay Kia St George",
         ("VW ST GEORGE", None): "Findlay Volkswagen St George", ("SUBARU PRESCOTT", None): "Findlay Subaru Prescott",
         ("HONDA FLAGSTAFF", None): "Findlay Honda Flagstaff", ("GMC PRESCOTT", None): "Findlay BGMC Prescott",
-        ("CDJR POST FALLS", None): "Findlay Chrysler Post Falls", ("CHEVY LV", None): "Findlay Chevrolet", ("KIA LV", None): "Findlay Kia Las Vegas", ("TOYOTA HENDERSON", None): "Findlay Toyota Henderson", ("LEXUS", None): "Findlay Lexus Spokane"}
+        ("CDJR POST FALLS", None): "Findlay Chrysler Post Falls", ("CHEVY LV", None): "Findlay Chevrolet", ("KIA LV", None): "Findlay Kia Las Vegas", ("SUBARU LV", None): "Findlay Subaru Las Vegas", ("TOYOTA HENDERSON", None): "Findlay Toyota Henderson", ("LEXUS", None): "Findlay Lexus Spokane"}
 
 cache = {}; res = []
 for c in CYCLES:
