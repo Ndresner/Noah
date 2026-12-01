@@ -23,5 +23,5 @@ Source: Toyota Warranty Policy 7.1, 7.2, 7.3 (7/24) and 7.4 (1/26) PDFs, plus th
 |---|---|---|---|
 | Toyota Flagstaff (AZ) | 11/19/2026 (final CPI increase) | term ended with this increase; can file Option B manually | new rate effective no earlier than ~11/19/2027 if the 12 months run from the last increase – confirm with Region whether a CPI step counts; the 120-day RO window and start-date request can start earlier |
 | Toyota Spokane (WA) | April 2026 (manual Option B) | not enrolled (left CPI; increases only 1–3%) | ~April 2027; Ron Passmore files manually each year and got +$13 to +$23 per year for the last three years |
-| Toyota Henderson (NV) | pending reply | pending | |
+| Toyota Henderson (NV) | 12/8/2025 | CPI term 11/8/2022–11/8/2025; DSPM checking whether locked in for another 3 years (12/8/2025 step may have been CPI – asked) | 12/8/2026 if not on CPI |
 | Toyota Prescott (AZ) | pending reply | pending | |
