@@ -34,6 +34,7 @@ reference/parts_matrices/
 | Subaru St. George | SUBARU ST GEORGE | PRICE6 | 2026-11-09 | Matrix labor types CS, CSQ, CTPMS. Source 200 = list + markup; 203 untestable (stored PRICE6) |
 | Chevrolet Las Vegas | CHEVY LV | **PRICE10** | 2026-11-05 | Matrix labor type CP. Change went live 2026-02-02 |
 | Lincoln | LINCOLN | **PRICE10** | 2026-11-24 | Matrix labor types CP, CPM. Main repair source 100. 700 menu source sells at list despite cost-plus rule |
+| Audi Henderson | AUDI HENDERSON | PRICE6 | 2026-12-01 | Matrix labor types CA, CAO, CAM, CL, CLM. Main repair source 100 (Lamborghini 200). Service sells at list +5%, not this matrix. 300 = cost + $100 flat |
 
 ## Adding a newer version
 

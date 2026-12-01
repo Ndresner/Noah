@@ -193,6 +193,35 @@
      "file": "lincoln/2026-11-24_price_breaks_by_source.xlsx"
     }
    ]
+  },
+  "audi_henderson": {
+   "store": "Findlay Audi Henderson",
+   "qlik_division": "AUDI HENDERSON",
+   "current_matrix": "audi_henderson/2026-12-01_price_breaks_by_source.xlsx",
+   "current_parsed": "audi_henderson/2026-12-01_matrix.json",
+   "source_descriptions": null,
+   "received": "2026-12-01",
+   "cp_price_field": "PRICE6",
+   "matrix_labor_types": [
+    "CA",
+    "CAO",
+    "CAM",
+    "CL",
+    "CLM"
+   ],
+   "main_repair_source": "100",
+   "notes": [
+    "Matrix labor types confirmed 2026-12-01: CA, CAO, CAM (Audi) and CL, CLM ('L' types - appears to be Lamborghini). CAEXT contract-paid, CAEMP employee.",
+    "Sources 100 (Audi) and 200 (Lamborghini) share a 17-band cost matrix: cost +770% down to +170%, LIST +5% over $1,000 cost. 101 tires cost +7%; 104 MAINT / 150 packaged oil = list; 110 list +20%; 300 Lambo tires cost + $100.00 flat; 400 aftermarket cost +78%; 999 GOG = stored PRICE6 (untestable).",
+    "Sep-Nov 2026 audit: service is NOT charging this matrix - Audi 100 sells at list +5% on most lines in every cost band, Lamborghini 200 mostly at plain list. Confirm the active price code before treating the variance as leakage.",
+    "Audi oil (G-052-529-A2, G-060-162-A2) is stocked in source 100, not 150."
+   ],
+   "history": [
+    {
+     "received": "2026-12-01",
+     "file": "audi_henderson/2026-12-01_price_breaks_by_source.xlsx"
+    }
+   ]
   }
  }
 }

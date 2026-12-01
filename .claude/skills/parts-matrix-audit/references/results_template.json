@@ -34,7 +34,9 @@
    "over_amt": 0,
    "below_cost_lines": 0,
    "below_cost_amt": 0,
-   "zero_list_lines": 0
+   "zero_list_lines": 0,
+   "untested": false,
+   "untested_reason": "optional - why a source is not tested (shown on the source tab)"
   }
  ],
  "labor_types": [
@@ -79,5 +81,19 @@
    "Item",
    "Detail"
   ]
+ ],
+ "by_group": [
+  {
+   "name": "Audi repair & inspection",
+   "labor_types": "CA, CAO",
+   "ros": 0,
+   "lines": 0,
+   "actual": 0,
+   "matrix": 0,
+   "cost": 0,
+   "list": 0,
+   "match_lines": 0,
+   "note": "optional - one line on what drives this group"
+  }
  ]
 }
