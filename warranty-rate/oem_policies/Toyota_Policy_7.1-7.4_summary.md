@@ -32,3 +32,9 @@ Source: Toyota Warranty Policy 7.1, 7.2, 7.3 (7/24) and 7.4 (1/26) PDFs, plus th
 - Option B 30-RO ELR: best $194.94 (Aug 3 start), median $166.48, latest $136.78, low $128.76. **No start date beats the CPI rate**; most would cut the rate.
 - Why: qualified repair lines run $194.62/hr, but alignments (~3,500 CP hrs at $117.79) and batteries ($138.45) count under Toyota 7.4 and pull the average down. Even excluding alignments the blend is ~$187.5.
 - Verdict: stay on CPI this year. Option B only competes if alignment and battery pricing move toward the door rate.
+
+### Same store, Nevada statutory method (Dec 1, 2026)
+`scripts/history_vs_dealeruplift.py` NV rules: 100 sequential qualifying CP ROs (or 90 days) within 180 days (Jun 3 – Nov 30, 2026), Toyota vehicles only, repair + diagnosis + batteries; alignments only on ROs with another repair; brakes, maintenance, tires excluded. 4,805 windows tested.
+- Best window $205.37 (ROs opened Aug 1–5) – +$2.32 over the CPI rate ($203.05), ≈ +$151K/yr vs. today, ≈ +$46K/yr vs. CPI.
+- Median $188.60, latest $166.88, low $163.22 – most windows fall below both today's rate and CPI.
+- Caveats: Nevada's statute has no method, and Kia and Ford refuse sample-based NV filings; Toyota's stance is unknown. A statutory request may also conflict with the CPI participation agreement (terms not reviewed). Parts markup in the best labor window ≈ 86%.
