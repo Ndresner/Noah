@@ -176,17 +176,18 @@ def build(res, matrix, out):
     # ---------- Summary ----------
     ws = wb.active; ws.title = 'Summary'; ws.sheet_properties.tabColor = 'C9A04B'
     title(ws, f"{res['store']} - Customer Pay Parts Pricing vs. Matrix ({res['period_label']})", period)
-    ws['A4'] = f"{mt} part lines tested against the source matrix"; ws['A4'].font = BB
+    RL = res.get('rule_label', 'matrix')   # e.g. "expected price (labor-type price code)" when price codes are used
+    ws['A4'] = f"{mt} part lines tested against the {RL}"; ws['A4'].font = BB
     src = "'Matrix Test by Source'"
     kp = [('ROs tested', f'{src}!G{tot}', INT),
           ('Part lines tested', f'{src}!F{tot}', INT),
-          ('Lines priced per matrix (within 0.5% / $0.02)', f'{src}!J{tot}', INT),
+          (f'Lines priced per {RL} (within 0.5% / $0.02)', f'{src}!J{tot}', INT),
           ('Line compliance %', '=B7/B6', PCT),
           ('Actual parts sale', f'{src}!H{tot}', MONEY0),
-          ('Matrix parts sale', f'{src}!I{tot}', MONEY0),
-          ('Under-matrix $', f'{src}!L{tot}', MONEY0),
-          ('Over-matrix $', f'{src}!O{tot}', MONEY0),
-          ('Net variance (actual - matrix)', '=B9-B10', MONEY0),
+          (f'Parts sale at {RL}', f'{src}!I{tot}', MONEY0),
+          ('Under $ (sold below rule)', f'{src}!L{tot}', MONEY0),
+          ('Over $ (sold above rule)', f'{src}!O{tot}', MONEY0),
+          (f'Net variance (actual - {RL})', '=B9-B10', MONEY0),
           ('Net variance per month', f"=B13/{res.get('months', 1)}", MONEY0)]
     for i, (k, f, fmt) in enumerate(kp, 5):
         ws.cell(i, 1, k).font = BF; c = ws.cell(i, 2, '=' + f if not f.startswith('=') else f)

@@ -63,6 +63,22 @@ python3 -I $S/parse_matrix.py --matrix "<matrix export>.xlsx" [--sources "<sourc
 
 Read any WARNINGs before going on. One to watch for: if more than one Price Field appears, ask which one is the customer-pay price.
 
+## Step 1b: Labor-type price codes (when the store sends ULT + OSPC). Ask for them.
+
+The price-break matrix is only one link in CDK's chain. **Each labor type carries its own parts pricing code** (ULT report, "Parts Pricing - Code"), and the OSPC table turns each code into a formula per source (`PRICE6` = the matrix; `LIST + 5` = list +5%; per-source overrides beat STD). At Audi Henderson only CA/CL used the matrix: CAO/CAM were list +5% and CLM was list. Assuming "every C type = matrix" made a store that was pricing correctly look 64% non-compliant. So:
+
+- Ask for the ULT and OSPC exports with the matrix. Without them, say in the report that labor-type codes were assumed.
+- Transcribe the OSPC (usually a scan) to a `price_codes.json`: `{"parts": {"STD": {code: formula}, "<source>": {...}}, "repair_order": {...}}`.
+- Resolve the expected rule per labor type:
+  ```bash
+  python3 -I $S/price_codes.py --ult ult.xlsx --codes price_codes.json --matrix $W/matrix.json \
+      --sources <every source in the data> --types <CP types> --out-dir $W/codes
+  ```
+  This writes `code_<N>.json` per code (same shape as matrix.json, so `qlik_expr.py --matrix` and the builder take it) plus `labor_type_codes.json`.
+- Group the CP types **by code** (e.g. 25 = CA+CL, 30 = CAO+CAM, 1 = CLM). Build one RO list per code group (ROs whose part-bearing lines are all in that group) and load each into its own state. ROs that mix code groups can't be split (part lines carry no labor type), so exclude them and report how many.
+- Test each state against its own `code_<N>.json`, using `stateName` per group.
+- For the workbook, key `by_source` rows as `"<source> <group>"` (e.g. `"100 CA/CL"`). Merge the per-code rules into one matrix JSON under the same keys, add `by_group` (one row per code), set `rule_label` to `"expected price (labor-type price code)"`, and add a **Price Codes** `extra_sheets` table (labor type × source formula from `labor_type_codes.json`).
+
 ## Step 2: Profile labor types (Closed RO app) and confirm the matrix types with the user
 
 Run `qlik_clear_selections` on both apps first.
