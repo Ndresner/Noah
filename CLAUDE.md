@@ -70,7 +70,7 @@ Capacity methodology (combined pool, no Main/Express split, pay period only — 
 - Tech-Based = Techs × 10 flag hrs/day × ELR × Mon–Fri days in period × GP Retention %
 - Actual Period Labor Gross = live link to each store sheet (TOTAL row Labor Gross + pooled codes); only Total Stalls carries forward.
 Capacity cell M5 header text: "Days Worked/ Period" (space before Period is intentional, don't "fix" it).
-Skill: `.claude/skills/findlay-technician-proficiency-report/` — always use it.
+Skill: `.claude/skills/findlay-technician-proficiency-report/` — always use it. Historical reference: `Technician_Proficiency_Workbook_BUILD_SPEC.md` (Aug 2026 rebuild spec — data pulls, categorization, per-sheet layouts, 34-store tables). The skill and its lessons-learned supersede it wherever they differ (e.g. pay-period Capacity, named-tech counts, What-If floors).
 
 **Service Customer Gain/Loss Report**
 TTM vs prior TTM. Source: Closed ROs, PayType C+W, totalsale>0, VIN-level. 3 sheets: Summary, Monthly Trend, Pay Type Split.
