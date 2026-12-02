@@ -86,7 +86,7 @@ def usd(x):
 
 
 STATUS_FILL = {'Good': (GRN, '006100'), 'Watch': (YEL, '9C6500'), 'Action': (RED, '9C0006'), 'Not tested': (GREY, '595959')}
-LEGEND = ('Status: Good = 95%+ of lines on matrix | Action = under 85% on matrix and $500+ net BELOW matrix | '
+LEGEND = ('Status: Good = 95%+ of lines on matrix | Action = under 85% on matrix and net BELOW matrix by $500 or 1% of parts sale, whichever is larger | '
           'Watch = everything else (85-95% on matrix, small dollars, or priced above matrix) | Not tested = no usable matrix rule. '
           'Rank 1 = largest net dollars below the matrix. Net variance shading: red = under matrix, green = over.')
 
@@ -96,11 +96,12 @@ def tested(s, matrix):
     return bool(r) and not r.get('unsupported') and bool(r.get('bands')) and not s.get('untested')
 
 
-def status(match_lines, lines, net):
+def status(match_lines, lines, net, actual=0):
     if not lines: return 'Not tested'
     pct = match_lines / lines
     if pct >= 0.95: return 'Good'
-    if pct < 0.85 and net <= -500: return 'Action'   # money left on the table; priced ABOVE matrix is a Watch, not an Action
+    # money left on the table, scaled to size ($500 or 1% of parts sale); priced ABOVE matrix is a Watch, not an Action
+    if pct < 0.85 and net <= -max(500, 0.01 * abs(actual)): return 'Action'
     return 'Watch'
 
 
@@ -170,7 +171,7 @@ def build(res, matrix, out):
     bs = sorted([s for s in res['by_source'] if tested(s, matrix)], key=lambda s: s['actual'] - s['matrix'])
     nt = sorted([s for s in res['by_source'] if not tested(s, matrix)], key=lambda s: -s['actual'])
     for i, s in enumerate(bs, 1):
-        s['_rank'] = i; s['_status'] = status(s['match_lines'], s['lines'], s['actual'] - s['matrix'])
+        s['_rank'] = i; s['_status'] = status(s['match_lines'], s['lines'], s['actual'] - s['matrix'], s['actual'])
     n = len(bs); first, last = 5, 4 + n; tot = last + 1
 
     # ---------- Summary ----------
@@ -245,7 +246,7 @@ def build(res, matrix, out):
         header(ws, 4, cols)
         gs = sorted(grp, key=lambda g: g['actual'] - g['matrix'])
         for i, g in enumerate(gs, 5):
-            st = status(g['match_lines'], g['lines'], g['actual'] - g['matrix'])
+            st = status(g['match_lines'], g['lines'], g['actual'] - g['matrix'], g['actual'])
             vals = [i - 4, st, g['name'], g.get('labor_types', ''), g['ros'], g['lines'], g['actual'], g['matrix'], g['match_lines'],
                     f'=IF(F{i}>0,I{i}/F{i},"")', f'=G{i}-H{i}', f'=IF(G{i}>0,1-{g["cost"]}/G{i},"")',
                     f'=IF(H{i}>0,1-{g["cost"]}/H{i},"")', f'=IF({g["list"]}>0,G{i}/{g["list"]},"")', g.get('note', '')]
@@ -254,7 +255,7 @@ def build(res, matrix, out):
         body(ws, 5, e, 15, {5: INT, 6: INT, 7: MONEY0, 8: MONEY0, 9: INT, 10: PCT, 11: MONEY0, 12: PCT, 13: PCT, 14: '0.00"x"'})
         for i, g in enumerate(gs, 5):
             paint(ws.cell(i, 2), ws.cell(i, 2).value); ws.cell(i, 1).alignment = Alignment(horizontal='center')
-            ws.cell(i, 15).alignment = Alignment(wrap_text=True, vertical='top'); ws.row_dimensions[i].height = 42
+            ws.cell(i, 15).alignment = Alignment(wrap_text=True, vertical='top'); ws.row_dimensions[i].height = 64
         pct_cf(ws, f'J5:J{e}'); var_scale(ws, f'K5:K{e}')
         c = ws.cell(e + 2, 1, LEGEND); c.font = Font(name=F, size=8, italic=True)
         for col, w in zip('ABCDEFGHIJKLMNO', [7, 12, 26, 30, 8, 8, 13, 13, 10, 10, 15, 11, 11, 11, 60]):
