@@ -112,7 +112,25 @@ Gross margin % is a useful hint, not proof:
 
 Labor-type codes differ by brand and store, so never assume Toyota codes elsewhere.
 
-## Step 3: Build the RO list and load it into the parts app
+## Step 3 (preferred): match part lines to labor lines, so mixed ROs count too
+
+Part lines carry no labor type, but each Closed RO **labor line** carries its own `RO_Detail.partscost` / `partssale`, and an RO's part lines split exactly into those totals. Matching them recovers the labor type for almost every part line, including ROs that mix customer pay with warranty / internal / other CP types. At Audi Henderson this took the test from 509 ROs / $387K to 785 ROs / $784K, with 785 of 786 ROs reconciled to the cent. The "all part-bearing lines are matrix types" RO list below excluded half the customer-pay parts and is now the fallback only.
+
+1. **Labor lines** (RO app): one Concat per month of `ronumber~SubField(%RO_Detail,'|',6)~labortype~partscost~partssale` over `RO_Detail.partscost={"<>0"}` on every RO with a matrix-type parts line (`RO_Detail.ronumber=P({<...labortype={<matrix types>}>})`). The result is too big to display. The tool saves it to a file, so parse that file instead of reading it into context.
+2. **Part lines** (parts app): load those ROs into a state (`qlik_select_values`, ints), then one Concat per month of `referno~seqno~source~partnumber~quantitysold~unitcost~listprice~unitsaleprice~extendedcost~extendedsale~opendate` with `Division`, `invsaletype={'RO'}` and `stateName`. Check each month's count of parsed lines equals the `Count(%Parts_Detail)` in the same object.
+3. Match and test:
+   ```bash
+   python3 -I $S/match_parts_to_labor.py --labor labor_lines.json --parts part_lines.json \
+       --groups '{"25":["CA","CL"],"30":["CAO","CAM"],"1":["CLM"]}' --out matched.json
+   python3 -I $S/test_matched.py --matched matched.json --codes-dir $W/codes \
+       --groups '{"25":"CA/CL","30":"CAO/CAM","1":"CLM"}' --source-desc '{...}' --logon <Parts logon> --out tested.json
+   ```
+   Without price codes, use one group (e.g. `{"M":["CP","CPM"]}`) and write `code_M.json` = matrix.json.
+   - Per RO: part cost must tie to labor parts cost (else `unreconciled`, excluded). Single-group ROs take all parts. Mixed ROs: parts that equal one labor line exactly, then each remaining labor line by subset search (cost + sale, smallest first), then a group-level split, then cost-only as a last resort (`how` = single / line / split / split-cost).
+   - **Validate:** matched sale per group vs `Sum(RO_Detail.partssale)` per group (Audi: within 0.5%), and the old pure-group ROs must reproduce the RO-list results.
+4. `tested.json` gives `by_source`, `totals`, `by_group`, `exceptions`, `ro_net` in builder format; add labor types, findings, etc. as in Step 5.
+
+## Step 3 (fallback): Build the RO list and load it into the parts app
 
 Part lines in Qlik carry **no labor type**. The link is the RO: test only ROs whose part-bearing lines are **all** matrix types.
 
@@ -204,7 +222,7 @@ Tabs:
 
 **Status rules** (same on every tab):
 - **Good**: 95%+ of lines on matrix.
-- **Action**: under 85% on matrix **and** $500+ net *below* matrix (money left on the table).
+- **Action**: under 85% on matrix **and** net *below* matrix by $500 or 1% of parts sale, whichever is larger (money left on the table).
 - **Watch**: everything else: 85–95%, small dollars, or priced *above* matrix (worth checking, not urgent).
 - **Not tested**: no usable matrix rule.
 
