@@ -1,0 +1,25 @@
+{
+ "store": "Findlay Audi Henderson",
+ "source_report": "CDK OSPC - Parts Price Codes by Source + Repair Order Price Codes by Source, printed 02 DEC 2026 10:53 (FAH-I). Transcribed by hand from the scanned PDF.",
+ "notes": "Formulas use the same syntax as the price-break export: 'LIST + 5' = list +5%, 'COST + 20' = cost +20%, 'PRICEn' = the stored price field n (PRICE6 = the price-break matrix). Per-source rows override STD for that source.",
+ "parts": {
+  "STD": {"1": "LIST", "2": "LIST - 5", "3": "LIST - 10", "4": "LIST - 15", "5": "LIST - 20", "6": "LIST - 25",
+          "7": "LIST - 30", "8": "LIST - 35", "9": "LIST - 40", "10": "LIST - 45", "11": "COST + 0", "12": "COST + 5",
+          "13": "COST + 10", "14": "COST + 15", "15": "COST + 18", "16": "COST + 25", "17": "COST + 30", "18": "COST + 35",
+          "19": "COST + 40", "20": "COST + 20", "21": "COST + 50", "22": "COST + 78", "23": "TRADE", "24": "COMP",
+          "25": "PRICE6", "26": "PRICE7", "27": "PRICE8", "28": "PRICE9", "29": "PRICE10", "30": "LIST + 5",
+          "31": "LIST + 10", "32": "LIST + 15", "33": "LIST + 20", "34": "LIST + 25", "35": "LIST + 35", "36": "LIST + 28",
+          "37": "LIST + 40", "38": "COST + 62", "39": "LIST + 73", "42": "COST + 42", "43": "COST + 134.75",
+          "44": "COST + 153.43463", "45": "LIST - 34", "111": "LIST", "126": "LIST - 26", "127": "LIST - 27"},
+  "101": {"1": "PRICE6", "22": "COST + 20", "30": "PRICE6", "39": "PRICE6"},
+  "104": {"25": "LIST", "30": "LIST", "111": "LIST"},
+  "299": {"1": "LIST", "25": "LIST", "39": "LIST"},
+  "300": {"39": "PRICE6"},
+  "999": {"22": "COST + 78", "25": "PRICE6", "30": "PRICE6"}
+ },
+ "repair_order": {
+  "STD": {"5": "LIST - 20", "6": "LIST - 25", "99": "LIST"},
+  "100": {"5": "LIST - 20", "6": "LIST - 25", "39": "LIST + 60"},
+  "200": {"39": "LIST + 60"}
+ }
+}
