@@ -213,15 +213,34 @@
    "notes": [
     "Matrix labor types confirmed 2026-12-01: CA, CAO, CAM (Audi) and CL, CLM ('L' types - appears to be Lamborghini). CAEXT contract-paid, CAEMP employee.",
     "Sources 100 (Audi) and 200 (Lamborghini) share a 17-band cost matrix: cost +770% down to +170%, LIST +5% over $1,000 cost. 101 tires cost +7%; 104 MAINT / 150 packaged oil = list; 110 list +20%; 300 Lambo tires cost + $100.00 flat; 400 aftermarket cost +78%; 999 GOG = stored PRICE6 (untestable).",
-    "Sep-Nov 2026 audit: service is NOT charging this matrix - Audi 100 sells at list +5% on most lines in every cost band, Lamborghini 200 mostly at plain list. Confirm the active price code before treating the variance as leakage.",
-    "Audi oil (G-052-529-A2, G-060-162-A2) is stocked in source 100, not 150."
+    "Audi oil (G-052-529-A2, G-060-162-A2) is stocked in source 100, not 150.",
+    "Each CP labor type has its own parts price code (ULT + OSPC received 2026-12-02). Only CA/CL use the PRICE6 matrix; CAO/CAM = list +5%, CLM = list. Audit each type against its own code with scripts/price_codes.py.",
+    "Sep-Nov 2026 (by price code): CAO/CAM and CLM on their codes (85% / 92% of lines); CA/CL 55% on matrix, -$19.6K, of which RO 228813 (Lamborghini engine job at list) -$13.0K."
    ],
    "history": [
     {
      "received": "2026-12-01",
      "file": "audi_henderson/2026-12-01_price_breaks_by_source.xlsx"
+    },
+    {
+     "received": "2026-12-02",
+     "file": "audi_henderson/2026-12-02_price_codes_OSPC.pdf + 2026-12-02_labor_types_ULT.xlsx",
+     "note": "price codes + labor types added"
     }
-   ]
+   ],
+   "price_codes": "audi_henderson/2026-12-02_price_codes.json",
+   "price_codes_source": "audi_henderson/2026-12-02_price_codes_OSPC.pdf",
+   "labor_types_ult": "audi_henderson/2026-12-02_labor_types_ULT.xlsx",
+   "labor_type_codes": "audi_henderson/2026-12-02_labor_type_codes.json",
+   "cp_price_codes": {
+    "CA": "25 (PRICE6 matrix)",
+    "CL": "25 (PRICE6 matrix)",
+    "CAO": "30 (list +5%)",
+    "CAM": "30 (list +5%)",
+    "CLM": "1 (list)",
+    "CAEMP": "20 (cost +20%)",
+    "CAEXT": "111 (list)"
+   }
   }
  }
 }

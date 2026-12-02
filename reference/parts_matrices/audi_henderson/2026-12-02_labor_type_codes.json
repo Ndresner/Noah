@@ -1,0 +1,464 @@
+{
+ "CA": {
+  "desc": "CUST PAY AUDI",
+  "code": "25",
+  "by_source": {
+   "100": {
+    "formula": "PRICE6",
+    "from": "parts:STD",
+    "rule": "cost 0.01-0.24: cost +770%; cost 0.25-0.5: cost +675%; cost 0.51-0.99: cost +600%; cost 1-3: cost +500%; cost 3.01-5: cost +400%; cost 5.01-7.5: cost +350%; cost 7.51-9: cost +300%; cost 9.01-12: cost +285%; cost 12.01-16: cost +275%; cost 16.01-30: cost +265%; cost 30.01-50: cost +255%; cost 50.01-85: cost +240%; cost 85.01-150: cost +225%; cost 150.01-250: cost +185%; cost 250.01-500: cost +175%; cost 500.01-1000: cost +170%; cost 1000.01-1e+08: list +5%"
+   },
+   "101": {
+    "formula": "PRICE6",
+    "from": "parts:STD",
+    "rule": "cost 0.01-1e+08: cost +7%"
+   },
+   "104": {
+    "formula": "LIST",
+    "from": "parts:104",
+    "rule": "cost 0-1e+07: list"
+   },
+   "110": {
+    "formula": "PRICE6",
+    "from": "parts:STD",
+    "rule": "list 0-100000: list +20%"
+   },
+   "150": {
+    "formula": "PRICE6",
+    "from": "parts:STD",
+    "rule": "list 0.01-1e+08: list"
+   },
+   "180": {
+    "formula": "PRICE6",
+    "from": "parts:STD",
+    "rule": "PRICE6 has no price-break row for source 180"
+   },
+   "200": {
+    "formula": "PRICE6",
+    "from": "parts:STD",
+    "rule": "cost 0.01-0.24: cost +770%; cost 0.25-0.5: cost +675%; cost 0.51-0.99: cost +600%; cost 1-3: cost +500%; cost 3.01-5: cost +400%; cost 5.01-7.5: cost +350%; cost 7.51-9: cost +300%; cost 9.01-12: cost +285%; cost 12.01-16: cost +275%; cost 16.01-30: cost +265%; cost 30.01-50: cost +255%; cost 50.01-85: cost +240%; cost 85.01-150: cost +225%; cost 150.01-250: cost +185%; cost 250.01-500: cost +175%; cost 500.01-1000: cost +170%; cost 1000.01-1e+08: list +5%"
+   },
+   "250": {
+    "formula": "PRICE6",
+    "from": "parts:STD",
+    "rule": "PRICE6 has no price-break row for source 250"
+   },
+   "299": {
+    "formula": "LIST",
+    "from": "parts:299",
+    "rule": "cost 0-1e+07: list"
+   },
+   "300": {
+    "formula": "PRICE6",
+    "from": "parts:STD",
+    "rule": "cost 0.01-1e+06: cost +$100.00"
+   },
+   "400": {
+    "formula": "PRICE6",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+06: cost +78%"
+   },
+   "999": {
+    "formula": "PRICE6",
+    "from": "parts:999",
+    "rule": "PRICE6 for source 999 is itself not testable (price-break rule refers to a stored field)"
+   }
+  }
+ },
+ "CAO": {
+  "desc": "CUST PAY OLD AUDI",
+  "code": "30",
+  "by_source": {
+   "100": {
+    "formula": "LIST + 5",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list +5%"
+   },
+   "101": {
+    "formula": "PRICE6",
+    "from": "parts:101",
+    "rule": "cost 0.01-1e+08: cost +7%"
+   },
+   "104": {
+    "formula": "LIST",
+    "from": "parts:104",
+    "rule": "cost 0-1e+07: list"
+   },
+   "110": {
+    "formula": "LIST + 5",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list +5%"
+   },
+   "150": {
+    "formula": "LIST + 5",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list +5%"
+   },
+   "180": {
+    "formula": "LIST + 5",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list +5%"
+   },
+   "200": {
+    "formula": "LIST + 5",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list +5%"
+   },
+   "250": {
+    "formula": "LIST + 5",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list +5%"
+   },
+   "299": {
+    "formula": "LIST + 5",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list +5%"
+   },
+   "300": {
+    "formula": "LIST + 5",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list +5%"
+   },
+   "400": {
+    "formula": "LIST + 5",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list +5%"
+   },
+   "999": {
+    "formula": "PRICE6",
+    "from": "parts:999",
+    "rule": "PRICE6 for source 999 is itself not testable (price-break rule refers to a stored field)"
+   }
+  }
+ },
+ "CAM": {
+  "desc": "CUST PAY AUDI MAINT",
+  "code": "30",
+  "by_source": {
+   "100": {
+    "formula": "LIST + 5",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list +5%"
+   },
+   "101": {
+    "formula": "PRICE6",
+    "from": "parts:101",
+    "rule": "cost 0.01-1e+08: cost +7%"
+   },
+   "104": {
+    "formula": "LIST",
+    "from": "parts:104",
+    "rule": "cost 0-1e+07: list"
+   },
+   "110": {
+    "formula": "LIST + 5",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list +5%"
+   },
+   "150": {
+    "formula": "LIST + 5",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list +5%"
+   },
+   "180": {
+    "formula": "LIST + 5",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list +5%"
+   },
+   "200": {
+    "formula": "LIST + 5",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list +5%"
+   },
+   "250": {
+    "formula": "LIST + 5",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list +5%"
+   },
+   "299": {
+    "formula": "LIST + 5",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list +5%"
+   },
+   "300": {
+    "formula": "LIST + 5",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list +5%"
+   },
+   "400": {
+    "formula": "LIST + 5",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list +5%"
+   },
+   "999": {
+    "formula": "PRICE6",
+    "from": "parts:999",
+    "rule": "PRICE6 for source 999 is itself not testable (price-break rule refers to a stored field)"
+   }
+  }
+ },
+ "CL": {
+  "desc": "CUST PAY LAMBORGHINI",
+  "code": "25",
+  "by_source": {
+   "100": {
+    "formula": "PRICE6",
+    "from": "parts:STD",
+    "rule": "cost 0.01-0.24: cost +770%; cost 0.25-0.5: cost +675%; cost 0.51-0.99: cost +600%; cost 1-3: cost +500%; cost 3.01-5: cost +400%; cost 5.01-7.5: cost +350%; cost 7.51-9: cost +300%; cost 9.01-12: cost +285%; cost 12.01-16: cost +275%; cost 16.01-30: cost +265%; cost 30.01-50: cost +255%; cost 50.01-85: cost +240%; cost 85.01-150: cost +225%; cost 150.01-250: cost +185%; cost 250.01-500: cost +175%; cost 500.01-1000: cost +170%; cost 1000.01-1e+08: list +5%"
+   },
+   "101": {
+    "formula": "PRICE6",
+    "from": "parts:STD",
+    "rule": "cost 0.01-1e+08: cost +7%"
+   },
+   "104": {
+    "formula": "LIST",
+    "from": "parts:104",
+    "rule": "cost 0-1e+07: list"
+   },
+   "110": {
+    "formula": "PRICE6",
+    "from": "parts:STD",
+    "rule": "list 0-100000: list +20%"
+   },
+   "150": {
+    "formula": "PRICE6",
+    "from": "parts:STD",
+    "rule": "list 0.01-1e+08: list"
+   },
+   "180": {
+    "formula": "PRICE6",
+    "from": "parts:STD",
+    "rule": "PRICE6 has no price-break row for source 180"
+   },
+   "200": {
+    "formula": "PRICE6",
+    "from": "parts:STD",
+    "rule": "cost 0.01-0.24: cost +770%; cost 0.25-0.5: cost +675%; cost 0.51-0.99: cost +600%; cost 1-3: cost +500%; cost 3.01-5: cost +400%; cost 5.01-7.5: cost +350%; cost 7.51-9: cost +300%; cost 9.01-12: cost +285%; cost 12.01-16: cost +275%; cost 16.01-30: cost +265%; cost 30.01-50: cost +255%; cost 50.01-85: cost +240%; cost 85.01-150: cost +225%; cost 150.01-250: cost +185%; cost 250.01-500: cost +175%; cost 500.01-1000: cost +170%; cost 1000.01-1e+08: list +5%"
+   },
+   "250": {
+    "formula": "PRICE6",
+    "from": "parts:STD",
+    "rule": "PRICE6 has no price-break row for source 250"
+   },
+   "299": {
+    "formula": "LIST",
+    "from": "parts:299",
+    "rule": "cost 0-1e+07: list"
+   },
+   "300": {
+    "formula": "PRICE6",
+    "from": "parts:STD",
+    "rule": "cost 0.01-1e+06: cost +$100.00"
+   },
+   "400": {
+    "formula": "PRICE6",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+06: cost +78%"
+   },
+   "999": {
+    "formula": "PRICE6",
+    "from": "parts:999",
+    "rule": "PRICE6 for source 999 is itself not testable (price-break rule refers to a stored field)"
+   }
+  }
+ },
+ "CLM": {
+  "desc": "CUST PAY MAINT LAMBO",
+  "code": "1",
+  "by_source": {
+   "100": {
+    "formula": "LIST",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list"
+   },
+   "101": {
+    "formula": "PRICE6",
+    "from": "parts:101",
+    "rule": "cost 0.01-1e+08: cost +7%"
+   },
+   "104": {
+    "formula": "LIST",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list"
+   },
+   "110": {
+    "formula": "LIST",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list"
+   },
+   "150": {
+    "formula": "LIST",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list"
+   },
+   "180": {
+    "formula": "LIST",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list"
+   },
+   "200": {
+    "formula": "LIST",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list"
+   },
+   "250": {
+    "formula": "LIST",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list"
+   },
+   "299": {
+    "formula": "LIST",
+    "from": "parts:299",
+    "rule": "cost 0-1e+07: list"
+   },
+   "300": {
+    "formula": "LIST",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list"
+   },
+   "400": {
+    "formula": "LIST",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list"
+   },
+   "999": {
+    "formula": "LIST",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list"
+   }
+  }
+ },
+ "CAEMP": {
+  "desc": "CUST PAY AUDI EMPLOYEE",
+  "code": "20",
+  "by_source": {
+   "100": {
+    "formula": "COST + 20",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: cost +20%"
+   },
+   "101": {
+    "formula": "COST + 20",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: cost +20%"
+   },
+   "104": {
+    "formula": "COST + 20",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: cost +20%"
+   },
+   "110": {
+    "formula": "COST + 20",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: cost +20%"
+   },
+   "150": {
+    "formula": "COST + 20",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: cost +20%"
+   },
+   "180": {
+    "formula": "COST + 20",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: cost +20%"
+   },
+   "200": {
+    "formula": "COST + 20",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: cost +20%"
+   },
+   "250": {
+    "formula": "COST + 20",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: cost +20%"
+   },
+   "299": {
+    "formula": "COST + 20",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: cost +20%"
+   },
+   "300": {
+    "formula": "COST + 20",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: cost +20%"
+   },
+   "400": {
+    "formula": "COST + 20",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: cost +20%"
+   },
+   "999": {
+    "formula": "COST + 20",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: cost +20%"
+   }
+  }
+ },
+ "CAEXT": {
+  "desc": "CUSTOMER PAY EXTENDED WARRANTY/INSURANCE",
+  "code": "111",
+  "by_source": {
+   "100": {
+    "formula": "LIST",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list"
+   },
+   "101": {
+    "formula": "LIST",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list"
+   },
+   "104": {
+    "formula": "LIST",
+    "from": "parts:104",
+    "rule": "cost 0-1e+07: list"
+   },
+   "110": {
+    "formula": "LIST",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list"
+   },
+   "150": {
+    "formula": "LIST",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list"
+   },
+   "180": {
+    "formula": "LIST",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list"
+   },
+   "200": {
+    "formula": "LIST",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list"
+   },
+   "250": {
+    "formula": "LIST",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list"
+   },
+   "299": {
+    "formula": "LIST",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list"
+   },
+   "300": {
+    "formula": "LIST",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list"
+   },
+   "400": {
+    "formula": "LIST",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list"
+   },
+   "999": {
+    "formula": "LIST",
+    "from": "parts:STD",
+    "rule": "cost 0-1e+07: list"
+   }
+  }
+ }
+}
