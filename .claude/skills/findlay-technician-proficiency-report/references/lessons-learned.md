@@ -192,3 +192,34 @@ and raise it with the user until it is resolved.
   Express / STL / Shop Foreman, outliers excluded), not the TOTAL row. The script still
   references the TOTAL row (`G{tot_r}`, `D{tot_r}`).
 - Capacity Tech Count = named technicians only: done (sections 11 and 13).
+
+## 15. Conditional-format fills, ARGB alpha and header heights (Nov 2026)
+
+`recalc.py` changed: it used to replace the workbook with LibreOffice's re-saved copy (which
+silently normalized styles); it now writes only recalculated values back into the openpyxl file.
+That exposed three openpyxl defaults that LibreOffice had been papering over:
+- **CF fills.** openpyxl's `PatternFill("solid", fgColor=X)` in a `FormulaRule` writes a dxf with
+  only `fgColor`. Excel paints a conditional-format background from `bgColor`, so the green /
+  yellow / red status fills disappeared (only the colored text showed). All CF rules now use
+  `cf_fill()` in `style_helpers.py`, which sets both `fgColor` and `bgColor`. Never pass `fill()`
+  to a `FormulaRule`.
+- **Alpha.** A 6-digit hex becomes `00RRGGBB` (alpha 0). Every color now goes through `argb()`
+  to write `FFRRGGBB` (fonts, fills, CF, borders, tab colors).
+- **Wrapped header rows** on the summary tabs had no explicit height; LibreOffice used to auto-fit
+  them, Excel won't. Set explicitly: row 4 = 27 on Proficiency / Proficiency Ranker / Tech Ranker,
+  40 on Capacity row 5 and Capacity Ranker row 4 (store sheets already set row 4 = 40).
+- Capacity B3:C3 dates use `m/d/yyyy`.
+To check a build against a prior workbook, compare store sheets by row type (tech row, GROUP
+SUBTOTAL, band, TOTAL, What-If, pooled block), not by row number -- tech counts shift rows.
+
+## 16. Non-technician pooled codes (Nov 2026)
+
+Pooled codes' production counts toward Capacity (#13), but some pools aren't technician work.
+Honda North code 3000 is the detailer pool (~250-300 sold hrs, ~$25K gross per period) and was
+inflating its Tech Utilization (86.1% -> 77.3% once excluded, Oct 25-Nov 8). Confirmed non-tech
+pools live in `NON_TECH_POOLED_CODES` in `style_helpers.py` (store sheet name -> {code: label}).
+They stay in the store sheet's EXCLUDED / POOLED CODES block, labeled "<label> -- not in
+Capacity" in column F, are dropped from Capacity's ELR / GP% / gross, and Capacity column P
+subtracts their row (`...+SUM(E{pool})-E{row}`). Add a code only after the store confirms it.
+Reconcile column P to: Qlik labor gross - Body Shop/Detailer/Tinter gross - non-tech pooled codes.
+Unconfirmed lookalikes as of Nov 2026: Honda Henderson 3000, Honda Flagstaff 3001.
