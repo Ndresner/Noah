@@ -6,6 +6,16 @@ This file is auto-loaded by Claude Code at the start of every session in this re
 
 Noah, Fixed Operations analytics/reporting at Findlay Automotive Group (34-store dealership group: NV, AZ, ID, WA). Builds recurring and ad hoc Excel/PDF reports pulling from Qlik Cloud.
 
+## Saving work — always merge to main (standing approval from Noah, Dec 2 2026)
+
+Every new session starts from `main`; anything left on a session branch is invisible to later sessions. So:
+
+- **At the start of a session**, `git fetch origin main` and merge it into the session branch if the branch is behind (long-running sessions fall behind and miss newer reference files, e.g. `reference/contacts.json`).
+- **At the end of every task that commits anything** (skills, reference files, CLAUDE.md, scripts), push the session branch, open a pull request to `main` and **merge it without asking** — Noah has approved automatic merges. Use `gh api` REST: `POST repos/ndresner/noah/pulls`, then `PUT repos/ndresner/noah/pulls/<n>/merge` with `merge_method: merge`.
+- If the PR has conflicts, merge `origin/main` into the session branch, resolve (keep both sides' content; for JSON, merge the keys), re-run any affected script checks, push, then merge the PR.
+- Never commit what the rules below exclude (workbooks with pay/PII/cost detail, results JSON, ADP outputs) — merging doesn't change what may be committed.
+- Tell Noah in one line that the work was merged to main (with the PR link).
+
 ## Data sources
 
 - Qlik Cloud: `findlayauto.us.qlikcloud.com` (via Qlik MCP connector)
