@@ -14,6 +14,8 @@ Noah, Fixed Operations analytics/reporting at Findlay Automotive Group (34-store
   - Profit & Loss — `bc30d66f-4564-4df0-89a7-368f2c9a931e`
   - Fixed Ops Accounting TB — `e077f027`
   - Productivity — `948ab4f4`
+- Store crosswalk: `reference/stores.json` — one row per ADP company code with Qlik logon, display name, state, Qlik CompanyName, ADP location and ADP payroll name. Shared by all skills; update it (only there) when a store opens, closes or changes code. `adp_payroll_name` values are verbatim from ADP, typos included ("Hyundal Prescott", "Hyundai Sg. George", "Lincoln " with trailing space) — intentional, pay-vs-gross tab names depend on them; don't "fix" them.
+- Store contacts: `reference/contacts.json` — GM, Service Manager, Parts Manager, Business Manager, Controller (name, email, phone) plus parts extension and address, one row per store keyed by ADP company code. **Always take names and email addresses from this file when drafting an email — never guess the address format.** Confirmed current as of Nov 19, 2026 (the `as_of` dates are just the source tabs' labels). Read any `note` on an entry before relying on it. When Noah sends an updated contacts workbook, rebuild with `python3 -I tools/contacts/build_contacts.py "<workbook>" reference/stores.json reference/contacts.json --confirmed <date>`, review the diff and commit — don't hand-edit. Never commit the workbook itself (its Payroll tab is out of scope).
 - Some reports use non-Qlik sources: ADP exports, RO Detail exports, Tech Pay Master file, vendor pricing spreadsheets.
 - ADP: pull with the CLI `tools/adp/adp_cli.py` (skill `.claude/skills/adp-pull/`) — same layout as the manual exports. Credentials are env secrets only; outputs contain pay/PII, scratchpad only, never commit.
 
@@ -91,8 +93,35 @@ Skill: `.claude/skills/parts-matrix-peer-comparison/` — use only when asked to
 **One-Line Customer Pay RO Report** (any store)
 Skill: `.claude/skills/one-line-cp-ro-report/` — always use it. Share of CP visits with exactly one CP labor line, by advisor / technician / month, the single op code, maintenance attach on repair visits, CP sold on warranty / recall / factory-paid maintenance visits, and gross opportunity. Original + "C" split tickets are merged into one visit (essential — split tickets hold much of the CP work on warranty visits). Last 3 full closed months; tech names from the ADP tech export. Reference: Subaru St George Aug–Oct 2026 (GM Curtis Whitehead). Names advisors/techs — never commit the workbook or results JSON.
 
+**Fixed Ops Gross Profit Records** (monthly xlsx + 3-page PDF + recognition email)
+Skill: `.claude/skills/fixed-ops-gross-records-report/` — always use it. Each store's month of Service / Parts / Combined gross ranked against its all-time monthly history (Jan 2021+) from Accting TB, dimension `Store`. Needs last month's workbook (its Data tab is the history). Re-pull current-year months and apply post-close restatements. Never commit outputs.
+
+**Net Profit Ranker — Net to Gross tab** (monthly; Fixed, Service, Parts files)
+Skill: `.claude/skills/net-profit-ranker-net-to-gross/` — always use it. The user supplies the three Net Profit Ranker workbooks; the skill pulls Service/Parts gross from the P&L app (`Dept` field, `Line Desc` = 'Total Departmental Gross Profit' / 'Net Profit Or Loss', sign flipped), reconciles net to the workbook, and adds a "Net to Gross" tab styled from the Total tab. "Fixed" = Service + Parts only (not whole store, no Body Shop). Includes the distribution email template. Never commit the workbooks or Qlik JSON.
+
+**Service Policy (71034) Employee & Advisor RO Audit** (monthly)
+Skill: `.claude/skills/fixed-ops-71034-policy-audit/` — always use it (one-call Qlik Concat pull + build script). Closed ROs on each store's 71034 policy labor type (config/policy_labor_types.json) matched to the ADP Active/Leave list: advisor = customer, cust # = same-store CDK employee ID, employee-name matches (Confirmed/Likely/Review/Low), plus the credit reclass pattern (policy parts charged, policy labor credited; net-$0 ROs called out) and cross-type offsets (credit on a different labor type, 2nd Qlik call). 6 tabs: Summary, Flagged ROs, Policy Offsets, Cross-Type Offsets, Not in 71034 Scope, Method & Limits. Contains employee names/IDs — never commit the workbook, Qlik file or QA JSON.
+
+**Day 2 Fixed Ops Deck (Oct 29, 2026 GM & Service Manager meeting)**
+Project lives in `day2-deck/`. Read `day2-deck/CLAUDE.md` first: it holds the meeting context, basis rules, house style and open decisions. Review-round decks (`Changes - ... (round N).pptx`, `decks/v1 - house style/`) were left on branch `claude/serene-mendel-6jr9ef` as an archive.
+
 **Other builds on file:** SWE (Service Website Effectiveness) Analysis, Used Tire Disposal Cost Analysis, Used Oil Reimbursement Comparison, Voice AI Deployment Tracker, Opcode Legend Reformatter, Pay Plan Calculator, Work Type Mix Report, Honda Henderson/Honda North Productivity Reports, BOB Stats Summary formatting.
 
 ## Full narrative reference
 
 See `Findlay_FixedOps_Reports_Reference.md` in this repo for complete methodology notes, caveats, and historical detail on every report above — this file is the condensed/instruction version for quick session loading.
+
+## Email drafting format — always follow
+
+When drafting emails for Noah, use a clean, easy-to-scan layout:
+
+- Keep the subject line separate from the body when providing one.
+- Greeting on its own line, followed by a blank line.
+- Short paragraphs with a blank line between them.
+- Bullets for multiple items, questions, or action points — concise, one per line.
+- Numbered list when items have a clear order or need to be answered individually.
+- Don't turn a simple message into a list; use paragraphs when they read more naturally.
+- Blank line before and after any list.
+- End with a brief closing ("Thanks," or "Best,") on its own line.
+- Signature: emails returned as text in chat get no name or signature (Outlook adds it when Noah pastes into a new message). Drafts created in Outlook through the Microsoft 365 connector do NOT get his Outlook signature, so append `reference/email_signature.html` verbatim after the closing on every new Outlook draft (body as HTML). Replies/forwards: skip it unless Noah asks. Update that file if his title or numbers change (copied from his sent mail, Nov 19, 2026).
+- Professional, natural, conversational tone. Return in plain text with spacing that pastes cleanly into an email.
