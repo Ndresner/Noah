@@ -1,0 +1,357 @@
+{
+ "sources": {
+  "100": {
+   "price_field": "PRICE6",
+   "break_field": "COST",
+   "bands": [
+    {
+     "lo": 0.01,
+     "hi": 0.24,
+     "base": "COST",
+     "pct": 770.0,
+     "raw": "COST + 770.00"
+    },
+    {
+     "lo": 0.25,
+     "hi": 0.5,
+     "base": "COST",
+     "pct": 675.0,
+     "raw": "COST + 675.00"
+    },
+    {
+     "lo": 0.51,
+     "hi": 0.99,
+     "base": "COST",
+     "pct": 600.0,
+     "raw": "COST + 600.00"
+    },
+    {
+     "lo": 1.0,
+     "hi": 3.0,
+     "base": "COST",
+     "pct": 500.0,
+     "raw": "COST + 500.00"
+    },
+    {
+     "lo": 3.01,
+     "hi": 5.0,
+     "base": "COST",
+     "pct": 400.0,
+     "raw": "COST + 400.00"
+    },
+    {
+     "lo": 5.01,
+     "hi": 7.5,
+     "base": "COST",
+     "pct": 350.0,
+     "raw": "COST + 350.00"
+    },
+    {
+     "lo": 7.51,
+     "hi": 9.0,
+     "base": "COST",
+     "pct": 300.0,
+     "raw": "COST + 300.00"
+    },
+    {
+     "lo": 9.01,
+     "hi": 12.0,
+     "base": "COST",
+     "pct": 285.0,
+     "raw": "COST + 285.00"
+    },
+    {
+     "lo": 12.01,
+     "hi": 16.0,
+     "base": "COST",
+     "pct": 275.0,
+     "raw": "COST + 275.00"
+    },
+    {
+     "lo": 16.01,
+     "hi": 30.0,
+     "base": "COST",
+     "pct": 265.0,
+     "raw": "COST + 265.00"
+    },
+    {
+     "lo": 30.01,
+     "hi": 50.0,
+     "base": "COST",
+     "pct": 255.0,
+     "raw": "COST + 255.00"
+    },
+    {
+     "lo": 50.01,
+     "hi": 85.0,
+     "base": "COST",
+     "pct": 240.0,
+     "raw": "COST + 240.00"
+    },
+    {
+     "lo": 85.01,
+     "hi": 150.0,
+     "base": "COST",
+     "pct": 225.0,
+     "raw": "COST + 225.00"
+    },
+    {
+     "lo": 150.01,
+     "hi": 250.0,
+     "base": "COST",
+     "pct": 185.0,
+     "raw": "COST + 185.00"
+    },
+    {
+     "lo": 250.01,
+     "hi": 500.0,
+     "base": "COST",
+     "pct": 175.0,
+     "raw": "COST + 175.00"
+    },
+    {
+     "lo": 500.01,
+     "hi": 1000.0,
+     "base": "COST",
+     "pct": 170.0,
+     "raw": "COST + 170.00"
+    },
+    {
+     "lo": 1000.01,
+     "hi": 99999999.0,
+     "base": "LIST",
+     "pct": 5.0,
+     "raw": "LIST + 5.00"
+    }
+   ],
+   "summary": "cost 0.01-0.24: cost +770%; cost 0.25-0.5: cost +675%; cost 0.51-0.99: cost +600%; cost 1-3: cost +500%; cost 3.01-5: cost +400%; cost 5.01-7.5: cost +350%; cost 7.51-9: cost +300%; cost 9.01-12: cost +285%; cost 12.01-16: cost +275%; cost 16.01-30: cost +265%; cost 30.01-50: cost +255%; cost 50.01-85: cost +240%; cost 85.01-150: cost +225%; cost 150.01-250: cost +185%; cost 250.01-500: cost +175%; cost 500.01-1000: cost +170%; cost 1000.01-1e+08: list +5%"
+  },
+  "101": {
+   "price_field": "PRICE6",
+   "break_field": "COST",
+   "bands": [
+    {
+     "lo": 0.01,
+     "hi": 99999999.0,
+     "base": "COST",
+     "pct": 7.0,
+     "raw": "COST + 7.00"
+    }
+   ],
+   "summary": "cost 0.01-1e+08: cost +7%"
+  },
+  "104": {
+   "price_field": "PRICE6",
+   "break_field": "LIST",
+   "bands": [
+    {
+     "lo": 0.01,
+     "hi": 99999999.0,
+     "base": "LIST",
+     "pct": 0.0,
+     "raw": "LIST"
+    }
+   ],
+   "summary": "list 0.01-1e+08: list"
+  },
+  "110": {
+   "price_field": "PRICE6",
+   "break_field": "LIST",
+   "bands": [
+    {
+     "lo": 0.0,
+     "hi": 99999.99,
+     "base": "LIST",
+     "pct": 20.0,
+     "raw": "LIST + 20.00"
+    }
+   ],
+   "summary": "list 0-100000: list +20%"
+  },
+  "150": {
+   "price_field": "PRICE6",
+   "break_field": "LIST",
+   "bands": [
+    {
+     "lo": 0.01,
+     "hi": 99999999.0,
+     "base": "LIST",
+     "pct": 0.0,
+     "raw": "LIST"
+    }
+   ],
+   "summary": "list 0.01-1e+08: list"
+  },
+  "200": {
+   "price_field": "PRICE6",
+   "break_field": "COST",
+   "bands": [
+    {
+     "lo": 0.01,
+     "hi": 0.24,
+     "base": "COST",
+     "pct": 770.0,
+     "raw": "COST + 770.00"
+    },
+    {
+     "lo": 0.25,
+     "hi": 0.5,
+     "base": "COST",
+     "pct": 675.0,
+     "raw": "COST + 675.00"
+    },
+    {
+     "lo": 0.51,
+     "hi": 0.99,
+     "base": "COST",
+     "pct": 600.0,
+     "raw": "COST + 600.00"
+    },
+    {
+     "lo": 1.0,
+     "hi": 3.0,
+     "base": "COST",
+     "pct": 500.0,
+     "raw": "COST + 500.00"
+    },
+    {
+     "lo": 3.01,
+     "hi": 5.0,
+     "base": "COST",
+     "pct": 400.0,
+     "raw": "COST + 400.00"
+    },
+    {
+     "lo": 5.01,
+     "hi": 7.5,
+     "base": "COST",
+     "pct": 350.0,
+     "raw": "COST + 350.00"
+    },
+    {
+     "lo": 7.51,
+     "hi": 9.0,
+     "base": "COST",
+     "pct": 300.0,
+     "raw": "COST + 300.00"
+    },
+    {
+     "lo": 9.01,
+     "hi": 12.0,
+     "base": "COST",
+     "pct": 285.0,
+     "raw": "COST + 285.00"
+    },
+    {
+     "lo": 12.01,
+     "hi": 16.0,
+     "base": "COST",
+     "pct": 275.0,
+     "raw": "COST + 275.00"
+    },
+    {
+     "lo": 16.01,
+     "hi": 30.0,
+     "base": "COST",
+     "pct": 265.0,
+     "raw": "COST + 265.00"
+    },
+    {
+     "lo": 30.01,
+     "hi": 50.0,
+     "base": "COST",
+     "pct": 255.0,
+     "raw": "COST + 255.00"
+    },
+    {
+     "lo": 50.01,
+     "hi": 85.0,
+     "base": "COST",
+     "pct": 240.0,
+     "raw": "COST + 240.00"
+    },
+    {
+     "lo": 85.01,
+     "hi": 150.0,
+     "base": "COST",
+     "pct": 225.0,
+     "raw": "COST + 225.00"
+    },
+    {
+     "lo": 150.01,
+     "hi": 250.0,
+     "base": "COST",
+     "pct": 185.0,
+     "raw": "COST + 185.00"
+    },
+    {
+     "lo": 250.01,
+     "hi": 500.0,
+     "base": "COST",
+     "pct": 175.0,
+     "raw": "COST + 175.00"
+    },
+    {
+     "lo": 500.01,
+     "hi": 1000.0,
+     "base": "COST",
+     "pct": 170.0,
+     "raw": "COST + 170.00"
+    },
+    {
+     "lo": 1000.01,
+     "hi": 99999999.0,
+     "base": "LIST",
+     "pct": 5.0,
+     "raw": "LIST + 5.00"
+    }
+   ],
+   "summary": "cost 0.01-0.24: cost +770%; cost 0.25-0.5: cost +675%; cost 0.51-0.99: cost +600%; cost 1-3: cost +500%; cost 3.01-5: cost +400%; cost 5.01-7.5: cost +350%; cost 7.51-9: cost +300%; cost 9.01-12: cost +285%; cost 12.01-16: cost +275%; cost 16.01-30: cost +265%; cost 30.01-50: cost +255%; cost 50.01-85: cost +240%; cost 85.01-150: cost +225%; cost 150.01-250: cost +185%; cost 250.01-500: cost +175%; cost 500.01-1000: cost +170%; cost 1000.01-1e+08: list +5%"
+  },
+  "300": {
+   "price_field": "PRICE6",
+   "break_field": "COST",
+   "bands": [
+    {
+     "lo": 0.01,
+     "hi": 999999.9,
+     "base": "COST",
+     "pct": 0.0,
+     "raw": "COST + $100.00",
+     "add": 100.0
+    }
+   ],
+   "summary": "cost 0.01-1e+06: cost +$100.00"
+  },
+  "400": {
+   "price_field": "PRICE6",
+   "break_field": "COST",
+   "bands": [
+    {
+     "lo": 0.0,
+     "hi": 999999.9,
+     "base": "COST",
+     "pct": 78.0,
+     "raw": "COST + 78.00"
+    }
+   ],
+   "summary": "cost 0-1e+06: cost +78%"
+  },
+  "999": {
+   "price_field": "PRICE6",
+   "break_field": "LIST",
+   "bands": [],
+   "unsupported": true,
+   "summary": ""
+  }
+ },
+ "price_field": "PRICE6",
+ "price_fields": [
+  "PRICE6"
+ ],
+ "other_price_fields": {},
+ "warnings": [
+  "row 50: source 999: price = another stored price field (PRICE6), not available in Qlik - source left untested"
+ ],
+ "source_info": {}
+}

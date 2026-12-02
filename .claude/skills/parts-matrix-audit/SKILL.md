@@ -30,6 +30,7 @@ These rules are encoded in `parse_matrix.py`. Don't re-derive them.
 - `LIST + 30.00` = list × 1.30.
 - `LIST` = list.
 - `COST - 10.00` = cost × 0.90.
+- `COST + $100.00` (a `$` sign) = cost **plus $100 flat** per unit, not a percent. Seen on Audi Henderson source 300 (Lamborghini tires).
 - The band is chosen by testing the Price Break Field (COST = unit cost, LIST = list) against the range.
 - Bands are not in order in the export. For example, `0.00 - 0.00` sits mid-list.
 - The CDK print repeats the source number at page breaks. That is the same source, not a new one.
@@ -61,6 +62,22 @@ python3 -I $S/parse_matrix.py --matrix "<matrix export>.xlsx" [--sources "<sourc
 ```
 
 Read any WARNINGs before going on. One to watch for: if more than one Price Field appears, ask which one is the customer-pay price.
+
+## Step 1b: Labor-type price codes (when the store sends ULT + OSPC). Ask for them.
+
+The price-break matrix is only one link in CDK's chain. **Each labor type carries its own parts pricing code** (ULT report, "Parts Pricing - Code"), and the OSPC table turns each code into a formula per source (`PRICE6` = the matrix; `LIST + 5` = list +5%; per-source overrides beat STD). At Audi Henderson only CA/CL used the matrix: CAO/CAM were list +5% and CLM was list. Assuming "every C type = matrix" made a store that was pricing correctly look 64% non-compliant. So:
+
+- Ask for the ULT and OSPC exports with the matrix. Without them, say in the report that labor-type codes were assumed.
+- Transcribe the OSPC (usually a scan) to a `price_codes.json`: `{"parts": {"STD": {code: formula}, "<source>": {...}}, "repair_order": {...}}`.
+- Resolve the expected rule per labor type:
+  ```bash
+  python3 -I $S/price_codes.py --ult ult.xlsx --codes price_codes.json --matrix $W/matrix.json \
+      --sources <every source in the data> --types <CP types> --out-dir $W/codes
+  ```
+  This writes `code_<N>.json` per code (same shape as matrix.json, so `qlik_expr.py --matrix` and the builder take it) plus `labor_type_codes.json`.
+- Group the CP types **by code** (e.g. 25 = CA+CL, 30 = CAO+CAM, 1 = CLM). Build one RO list per code group (ROs whose part-bearing lines are all in that group) and load each into its own state. ROs that mix code groups can't be split (part lines carry no labor type), so exclude them and report how many.
+- Test each state against its own `code_<N>.json`, using `stateName` per group.
+- For the workbook, key `by_source` rows as `"<source> <group>"` (e.g. `"100 CA/CL"`). Merge the per-code rules into one matrix JSON under the same keys, add `by_group` (one row per code), set `rule_label` to `"expected price (labor-type price code)"`, and add a **Price Codes** `extra_sheets` table (labor type × source formula from `labor_type_codes.json`).
 
 ## Step 2: Profile labor types (Closed RO app) and confirm the matrix types with the user
 
@@ -141,6 +158,20 @@ Pass the file's `dimensions`, `measures`, `sort` and `limit` exactly as written.
 - Under$ + Over$ ≈ Actual − Matrix, within cents of rounding.
 - Spot-check 2–3 exception lines by hand with `parse_matrix.unit_price`.
 
+### Optional: compliance by type of work
+
+When the matrix types are different kinds of work (repair vs. maintenance vs. a second brand), split the RO list into groups and load each into its own state (e.g. `grpA`, `grpM`, `grpL`):
+- Build each group's list with P() set algebra in one RO-app call, e.g. maintenance-only = all-matrix ROs `*` (P(CAM) − P(other matrix types)). Check the groups sum to `n` and to `PartsSale`.
+- For source-level bundles, point the RO filter at the union: replace `cpt::Parts_Detail.referno` with `(grpA::Parts_Detail.referno+grpM::Parts_Detail.referno+grpL::Parts_Detail.referno)`.
+- For group totals, run the same measures with `stateName` set to each group (no referno clause needed), by source.
+- Put the rows in `results.by_group` (see the template). The builder adds a ranked, color-coded **Results by Work Type** tab.
+
+Reference: Audi Henderson, Sep–Nov 2026 (Audi repair / Audi maintenance / Lamborghini).
+
+### Before calling a gap "leakage", check what price IS being charged
+
+If compliance is very low across a whole source, check the most common sale/list and list/cost ratios by month and by cost band (`Mode(Round(unitsale/list,.01))`). At Audi Henderson, 835 of 1,295 lines on source 100 sold at exactly list +5% in every cost band and every month. That is a price-code setup issue (service isn't using this matrix), not counter overrides. Report it that way, and say the variance is not recoverable dollars.
+
 ## Step 5: Results JSON → workbook → recalc
 
 Write `$W/results.json` following `references/results_template.json`.
@@ -158,17 +189,26 @@ python3 <xlsx-skill>/scripts/recalc.py "$W/<Store> CP Parts Pricing Audit <Perio
 Never re-save with openpyxl after recalc.
 
 Tabs:
-1. **Summary**: KPIs and auto findings.
-2. **Labor Type Review**
-3. **Matrix Test by Source**: Match % shading is green ≥95%, yellow 85–95%, red <85%.
-4. **Top Exceptions**: each line carries a likely cause:
+1. **Summary**: KPIs (compliance % and net variance color-coded), a ranked **Where to look first** table (every source with rank, status, match % and net $), then auto findings.
+2. **Results by Work Type** (only when `by_group` is given): groups ranked by net $ below matrix, with status, match %, GP % actual vs. at matrix, actual vs. list.
+3. **Labor Type Review**
+4. **Matrix Test by Source**: Rank and Status columns first. Match % shading is green ≥95%, yellow 85–95%, red <85%. Net variance has a red–white–green scale. Sources with no usable rule (stored price field, no matrix row, or `"untested": true` in results) are listed **below** the total as Not tested, so they don't inflate the variance (give `untested_reason` to explain).
+5. **Top Exceptions**: Rank (Under #1…, Over #1…), Direction colored (red under, yellow over), variance color scale, and a likely cause per line:
    - sold below cost
    - $0 list in the parts master
    - sold at list instead of matrix
    - priced far above list
    - manual override
-5. **Matrix Reference**
-6. **Methodology**
+6. **Matrix Reference**
+7. **Methodology**
+
+**Status rules** (same on every tab):
+- **Good**: 95%+ of lines on matrix.
+- **Action**: under 85% on matrix **and** $500+ net *below* matrix (money left on the table).
+- **Watch**: everything else: 85–95%, small dollars, or priced *above* matrix (worth checking, not urgent).
+- **Not tested**: no usable matrix rule.
+
+Rank 1 = the largest net dollars below the matrix.
 
 ### Recommended extras before sending (all done for Chevy LV)
 

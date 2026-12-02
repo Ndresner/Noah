@@ -17,7 +17,7 @@ Usage:
 import argparse, json, re, sys
 import openpyxl
 
-FORMULA_RE = re.compile(r'^(COST|LIST)\s*(?:([+-])\s*([\d.]+))?$')
+FORMULA_RE = re.compile(r'^(COST|LIST)\s*(?:([+-])\s*(\$)?\s*([\d.]+))?$')   # "COST + 275.00" = +275%; "COST + $100.00" = +$100 flat
 
 
 def _s(v):
@@ -63,8 +63,12 @@ def parse_matrix(path, price_field=None):
                 warnings.append(f'row {i}: source {cur[0]}: unsupported formula "{formula}" - source will be left untested')
             blocks[cur]['unsupported'] = True
             continue
-        pct = float(f.group(3) or 0) * (-1 if f.group(2) == '-' else 1)
-        blocks[cur]['bands'].append({'lo': lo, 'hi': hi, 'base': f.group(1), 'pct': pct, 'raw': formula})
+        amt = float(f.group(4) or 0) * (-1 if f.group(2) == '-' else 1)
+        pct, add = (0.0, amt) if f.group(3) else (amt, 0.0)
+        band = {'lo': lo, 'hi': hi, 'base': f.group(1), 'pct': pct, 'raw': formula}
+        if add:
+            band['add'] = add   # flat dollar amount added to the base
+        blocks[cur]['bands'].append(band)
     for k in order:
         blocks[k]['bands'].sort(key=lambda b: (b['hi'], b['lo']))
         if blocks[k]['break_field'] not in ('COST', 'LIST'):
@@ -106,13 +110,15 @@ def unit_price(src_rule, cost, lst):
     bands = src_rule['bands']
     band = next((b for b in bands if x <= b['hi'] + 1e-9), bands[-1])
     base = cost if band['base'] == 'COST' else lst
-    return round(base * (1 + band['pct'] / 100.0) + 1e-9, 2)
+    return round(base * (1 + band['pct'] / 100.0) + band.get('add', 0) + 1e-9, 2)
 
 
 def describe(rule):
     parts = []
     for b in rule['bands']:
         tail = f" {'+' if b['pct'] >= 0 else '-'}{abs(b['pct']):g}%" if b['pct'] else ''
+        if b.get('add'):
+            tail += f" {'+' if b['add'] >= 0 else '-'}${abs(b['add']):,.2f}"
         parts.append(f"{rule['break_field'].lower()} {b['lo']:g}-{b['hi']:g}: {b['base'].lower()}{tail}")
     return '; '.join(parts)
 

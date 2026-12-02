@@ -6,6 +6,16 @@ This file is auto-loaded by Claude Code at the start of every session in this re
 
 Noah, Fixed Operations analytics/reporting at Findlay Automotive Group (34-store dealership group: NV, AZ, ID, WA). Builds recurring and ad hoc Excel/PDF reports pulling from Qlik Cloud.
 
+## Saving work — always merge to main (standing approval from Noah, Dec 2 2026)
+
+Every new session starts from `main`; anything left on a session branch is invisible to later sessions. So:
+
+- **At the start of a session**, `git fetch origin main` and merge it into the session branch if the branch is behind (long-running sessions fall behind and miss newer reference files, e.g. `reference/contacts.json`).
+- **At the end of every task that commits anything** (skills, reference files, CLAUDE.md, scripts), push the session branch, open a pull request to `main` and **merge it without asking** — Noah has approved automatic merges. Use `gh api` REST: `POST repos/ndresner/noah/pulls`, then `PUT repos/ndresner/noah/pulls/<n>/merge` with `merge_method: merge`.
+- If the PR has conflicts, merge `origin/main` into the session branch, resolve (keep both sides' content; for JSON, merge the keys), re-run any affected script checks, push, then merge the PR.
+- Never commit what the rules below exclude (workbooks with pay/PII/cost detail, results JSON, ADP outputs) — merging doesn't change what may be committed.
+- Tell Noah in one line that the work was merged to main (with the PR link).
+
 ## Data sources
 
 - Qlik Cloud: `findlayauto.us.qlikcloud.com` (via Qlik MCP connector)
@@ -85,7 +95,7 @@ Shop supplies credit-only account; flags incorrect debit postings. Store Summary
 Skill: `.claude/skills/fixed-ops-pay-vs-gross-report/` — always use it (script + Qlik pull spec). ADP pay vs group, plus Qlik gross/workload layer: pay % of dept gross, gross per employee, ROs or sold hrs per employee, Service Advisor gross per RO and ROs/day, ±20% outlier colors. Hire cutoff = last day worked in the pay period. Contains employee pay — never commit the workbook or Qlik JSON.
 
 **Parts Pricing vs. Matrix Audit** (any store / brand)
-Skill: `.claude/skills/parts-matrix-audit/` — always use it. Inputs: CDK "Price Breaks by Source" matrix export (source names optional; Qlik `Source.description` has them). Tests customer-pay part lines (Closed Parts Tickets) against the matrix, only on ROs whose part-bearing lines are all matrix labor types (labor type comes from Closed ROs — part lines carry none). Confirm labor-type roles (matrix / list / reimbursed / package) with the user before testing. Matrix exports on file: `reference/parts_matrices/` (see `manifest.json`; Toyota Prescott/Flagstaff/Henderson/Spokane, Chevrolet LV, Hyundai Prescott, Subaru St George) — add new versions dated, never overwrite. Contains store cost/pricing — never commit the workbook or results JSON.
+Skill: `.claude/skills/parts-matrix-audit/` — always use it. Inputs: CDK "Price Breaks by Source" matrix export (source names optional; Qlik `Source.description` has them). Tests customer-pay part lines (Closed Parts Tickets) against the matrix, only on ROs whose part-bearing lines are all matrix labor types (labor type comes from Closed ROs — part lines carry none). Confirm labor-type roles (matrix / list / reimbursed / package) with the user before testing. Matrix exports on file: `reference/parts_matrices/` (see `manifest.json`; Toyota Prescott/Flagstaff/Henderson/Spokane, Chevrolet LV, Hyundai Prescott, Subaru St George, Lincoln, Audi Henderson) — add new versions dated, never overwrite. Contains store cost/pricing — never commit the workbook or results JSON.
 
 **Parts Pricing Peer Comparison** (optional, same-brand stores)
 Skill: `.claude/skills/parts-matrix-peer-comparison/` — use only when asked to compare a store's parts pricing to sister stores ("are we too expensive?", "what would lowering the matrix cost?"). Single-store matrix checks stay in the audit skill. Prices the target's repair basket through each peer's main repair matrix, break-even scenarios (midpoint / match each peer, added ROs needed), repair penetration and job tickets by op-code category. Needs `matrix_labor_types` and `main_repair_source` per store in the matrix manifest (confirm with the user if missing). Reference: Toyota Prescott vs Flagstaff/Henderson/Spokane, Aug–Oct 2026. Never commit the workbook or results JSON.

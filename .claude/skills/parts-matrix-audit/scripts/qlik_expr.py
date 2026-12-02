@@ -37,7 +37,8 @@ def num(x):
 
 def band_formula(b):
     base = C if b['base'] == 'COST' else L
-    return base if not b['pct'] else f'{base}*{num(1 + b["pct"] / 100.0)}'
+    e = base if not b['pct'] else f'{base}*{num(1 + b["pct"] / 100.0)}'
+    return f'({e}{"+" if b["add"] > 0 else "-"}{num(abs(b["add"]))})' if b.get('add') else e
 
 
 def rule_expr(rule):
@@ -56,9 +57,9 @@ def matrix_price(matrix):
             continue
         if len(r['bands']) == 1:   # flat rule (e.g. "LIST" for every range) - break field/range irrelevant
             b = r['bands'][0]
-            key = json.dumps(['FLAT', b['base'], b['pct']])
+            key = json.dumps(['FLAT', b['base'], b['pct'], b.get('add', 0)])
         else:
-            key = json.dumps([r['break_field'], [(b['hi'], b['base'], b['pct']) for b in r['bands']]])
+            key = json.dumps([r['break_field'], [(b['hi'], b['base'], b['pct'], b.get('add', 0)) for b in r['bands']]])
         groups.setdefault(key, {'rule': r, 'srcs': []})['srcs'].append(s)
     e = 'Null()'
     for g in reversed(list(groups.values())):

@@ -11,7 +11,7 @@ from collections import defaultdict
 import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
-from openpyxl.formatting.rule import CellIsRule
+from openpyxl.formatting.rule import CellIsRule, ColorScaleRule
 
 F = 'Arial'
 NAVY = PatternFill('solid', fgColor='1F3864'); GOLD = PatternFill('solid', fgColor='FFC9A04B')
@@ -57,7 +57,8 @@ def rule_text(matrix, src):
     if r.get('unsupported'): return 'Unsupported formula - not tested'
     if len(r['bands']) == 1:
         b = r['bands'][0]
-        return b['base'].title() + (f" {'+' if b['pct'] > 0 else '-'}{abs(b['pct']):g}%" if b['pct'] else '')
+        return (b['base'].title() + (f" {'+' if b['pct'] > 0 else '-'}{abs(b['pct']):g}%" if b['pct'] else '')
+                + (f" {'+' if b['add'] > 0 else '-'}${abs(b['add']):,.2f}" if b.get('add') else ''))
     lo = min(b['pct'] for b in r['bands']); hi = max(b['pct'] for b in r['bands'])
     bases = sorted({b['base'].title() for b in r['bands']})
     return f"{r['break_field'].title()}-break matrix: {'/'.join(bases)} {lo:+g}% to {hi:+g}% ({len(r['bands'])} bands)"
@@ -84,8 +85,45 @@ def usd(x):
     return ('-' if x < 0 else '') + f'${abs(x):,.0f}'
 
 
-def auto_findings(res):
-    t, bs, mt = res['totals'], res['by_source'], '/'.join(res['matrix_types'])
+STATUS_FILL = {'Good': (GRN, '006100'), 'Watch': (YEL, '9C6500'), 'Action': (RED, '9C0006'), 'Not tested': (GREY, '595959')}
+LEGEND = ('Status: Good = 95%+ of lines on matrix | Action = under 85% on matrix and $500+ net BELOW matrix | '
+          'Watch = everything else (85-95% on matrix, small dollars, or priced above matrix) | Not tested = no usable matrix rule. '
+          'Rank 1 = largest net dollars below the matrix. Net variance shading: red = under matrix, green = over.')
+
+
+def tested(s, matrix):
+    r = matrix['sources'].get(str(s['source']))
+    return bool(r) and not r.get('unsupported') and bool(r.get('bands')) and not s.get('untested')
+
+
+def status(match_lines, lines, net):
+    if not lines: return 'Not tested'
+    pct = match_lines / lines
+    if pct >= 0.95: return 'Good'
+    if pct < 0.85 and net <= -500: return 'Action'   # money left on the table; priced ABOVE matrix is a Watch, not an Action
+    return 'Watch'
+
+
+def paint(cell, st):
+    fill, color = STATUS_FILL[st]
+    cell.fill = fill; cell.font = Font(name=F, size=10, bold=True, color=color)
+    cell.alignment = Alignment(horizontal='center')
+
+
+def pct_cf(ws, rng):
+    ws.conditional_formatting.add(rng, CellIsRule(operator='greaterThanOrEqual', formula=['0.95'], fill=GRN, font=Font(color='006100')))
+    ws.conditional_formatting.add(rng, CellIsRule(operator='between', formula=['0.85', '0.9499'], fill=YEL, font=Font(color='9C6500')))
+    ws.conditional_formatting.add(rng, CellIsRule(operator='lessThan', formula=['0.85'], fill=RED, font=Font(color='9C0006')))
+
+
+def var_scale(ws, rng):
+    ws.conditional_formatting.add(rng, ColorScaleRule(start_type='min', start_color='F8696B', mid_type='num', mid_value=0,
+                                                      mid_color='FFFFFF', end_type='max', end_color='63BE7B'))
+
+
+def auto_findings(res, matrix=None):
+    t, mt = res['totals'], '/'.join(res['matrix_types'])
+    bs = [s for s in res['by_source'] if matrix is None or tested(s, matrix)]
     out = []
     pct = t['match_lines'] / t['lines'] if t['lines'] else 0
     under = sum(s['under_amt'] for s in bs); over = sum(s['over_amt'] for s in bs)
@@ -129,30 +167,63 @@ def build(res, matrix, out):
     mt = '/'.join(res['matrix_types'])
     period = (f"{res['period_detail']}. Source: Qlik Closed Parts Tickets + Closed Repair Orders, "
               f"Division = {res['division']}.")
-    bs = sorted(res['by_source'], key=lambda s: s['under_amt'])
+    bs = sorted([s for s in res['by_source'] if tested(s, matrix)], key=lambda s: s['actual'] - s['matrix'])
+    nt = sorted([s for s in res['by_source'] if not tested(s, matrix)], key=lambda s: -s['actual'])
+    for i, s in enumerate(bs, 1):
+        s['_rank'] = i; s['_status'] = status(s['match_lines'], s['lines'], s['actual'] - s['matrix'])
     n = len(bs); first, last = 5, 4 + n; tot = last + 1
 
     # ---------- Summary ----------
     ws = wb.active; ws.title = 'Summary'; ws.sheet_properties.tabColor = 'C9A04B'
     title(ws, f"{res['store']} - Customer Pay Parts Pricing vs. Matrix ({res['period_label']})", period)
-    ws['A4'] = f"{mt} part lines tested against the source matrix"; ws['A4'].font = BB
+    RL = res.get('rule_label', 'matrix')   # e.g. "expected price (labor-type price code)" when price codes are used
+    ws['A4'] = f"{mt} part lines tested against the {RL}"; ws['A4'].font = BB
     src = "'Matrix Test by Source'"
-    kp = [('ROs tested', f'{src}!E{tot}', INT),
-          ('Part lines tested', f'{src}!D{tot}', INT),
-          ('Lines priced per matrix (within 0.5% / $0.02)', f'{src}!H{tot}', INT),
+    kp = [('ROs tested', f'{src}!G{tot}', INT),
+          ('Part lines tested', f'{src}!F{tot}', INT),
+          (f'Lines priced per {RL} (within 0.5% / $0.02)', f'{src}!J{tot}', INT),
           ('Line compliance %', '=B7/B6', PCT),
-          ('Actual parts sale', f'{src}!F{tot}', MONEY0),
-          ('Matrix parts sale', f'{src}!G{tot}', MONEY0),
-          ('Under-matrix $', f'{src}!J{tot}', MONEY0),
-          ('Over-matrix $', f'{src}!M{tot}', MONEY0),
-          ('Net variance (actual - matrix)', '=B9-B10', MONEY0),
+          ('Actual parts sale', f'{src}!H{tot}', MONEY0),
+          (f'Parts sale at {RL}', f'{src}!I{tot}', MONEY0),
+          ('Under $ (sold below rule)', f'{src}!L{tot}', MONEY0),
+          ('Over $ (sold above rule)', f'{src}!O{tot}', MONEY0),
+          (f'Net variance (actual - {RL})', '=B9-B10', MONEY0),
           ('Net variance per month', f"=B13/{res.get('months', 1)}", MONEY0)]
     for i, (k, f, fmt) in enumerate(kp, 5):
         ws.cell(i, 1, k).font = BF; c = ws.cell(i, 2, '=' + f if not f.startswith('=') else f)
         c.number_format = fmt; c.font = BB; ws.cell(i, 1).border = BOX; c.border = BOX
-    r = 17
+    pct_cf(ws, 'B8')
+    for k in ('B13', 'B14'):
+        ws.conditional_formatting.add(k, CellIsRule(operator='lessThan', formula=['-500'], fill=RED, font=Font(color='9C0006', bold=True)))
+        ws.conditional_formatting.add(k, CellIsRule(operator='greaterThanOrEqual', formula=['-500'], fill=GRN, font=Font(color='006100', bold=True)))
+    r = 16
+    ws.cell(r, 1, 'Where to look first - sources ranked by net $ below matrix').font = BB
+    r += 1
+    for j, h in enumerate(['Source', 'Rank', 'Status', 'Match %', 'Net Var $', 'Lines'], 1):
+        c = ws.cell(r, j, h); c.font = HF; c.fill = NAVY; c.border = BOX; c.alignment = Alignment(horizontal='center')
+    r0 = r + 1
+    for s in bs:
+        r += 1
+        vals = [f"{s['source']} {s.get('description', '')}".strip(), s['_rank'], s['_status'],
+                s['match_lines'] / s['lines'] if s['lines'] else 0, s['actual'] - s['matrix'], s['lines']]
+        for j, v in enumerate(vals, 1):
+            c = ws.cell(r, j, v); c.font = BF; c.border = BOX
+        ws.cell(r, 4).number_format = PCT; ws.cell(r, 5).number_format = MONEY0; ws.cell(r, 6).number_format = INT
+        ws.cell(r, 2).alignment = Alignment(horizontal='center'); paint(ws.cell(r, 3), s['_status'])
+    if bs:
+        pct_cf(ws, f'D{r0}:D{r}'); var_scale(ws, f'E{r0}:E{r}')
+    for s in nt:
+        r += 1
+        vals = [f"{s['source']} {s.get('description', '')}".strip(), '', 'Not tested', None, None, s['lines']]
+        for j, v in enumerate(vals, 1):
+            c = ws.cell(r, j, v); c.font = BF; c.border = BOX
+        ws.cell(r, 6).number_format = INT; paint(ws.cell(r, 3), 'Not tested')
+    r += 1
+    c = ws.cell(r, 1, LEGEND); c.font = Font(name=F, size=8, italic=True); c.alignment = Alignment(wrap_text=True, vertical='top')
+    ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=6); ws.row_dimensions[r].height = 36
+    r += 2
     ws.cell(r, 1, 'Key findings').font = BB
-    for t in auto_findings(res) + res.get('findings', []):
+    for t in auto_findings(res, matrix) + res.get('findings', []):
         r += 1; c = ws.cell(r, 1, t); c.font = BF; c.alignment = Alignment(wrap_text=True, vertical='top')
         ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=6); ws.row_dimensions[r].height = 42
     if res.get('questions'):
@@ -162,6 +233,33 @@ def build(res, matrix, out):
             ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=6); ws.row_dimensions[r].height = 30
     ws.column_dimensions['A'].width = 52; ws.column_dimensions['B'].width = 16
     for col in 'CDEF': ws.column_dimensions[col].width = 16
+
+    # ---------- Results by Work Type (optional) ----------
+    grp = res.get('by_group') or []
+    if grp:
+        ws = wb.create_sheet('Results by Work Type'); ws.sheet_properties.tabColor = 'C9A04B'
+        title(ws, 'Matrix Compliance by Type of Work (labor-type group)',
+              period + ' Each RO is counted in one group. Ranked by net $ below matrix.')
+        cols = ['Rank', 'Status', 'Work Type', 'Labor Types', 'ROs', 'Lines', 'Actual Sale', 'Matrix Sale', 'Lines Match',
+                'Match %', 'Net Var (Actual-Matrix)', 'Actual GP %', 'GP % at Matrix', 'Actual vs List', 'Note']
+        header(ws, 4, cols)
+        gs = sorted(grp, key=lambda g: g['actual'] - g['matrix'])
+        for i, g in enumerate(gs, 5):
+            st = status(g['match_lines'], g['lines'], g['actual'] - g['matrix'])
+            vals = [i - 4, st, g['name'], g.get('labor_types', ''), g['ros'], g['lines'], g['actual'], g['matrix'], g['match_lines'],
+                    f'=IF(F{i}>0,I{i}/F{i},"")', f'=G{i}-H{i}', f'=IF(G{i}>0,1-{g["cost"]}/G{i},"")',
+                    f'=IF(H{i}>0,1-{g["cost"]}/H{i},"")', f'=IF({g["list"]}>0,G{i}/{g["list"]},"")', g.get('note', '')]
+            for j, v in enumerate(vals, 1): ws.cell(i, j, v)
+        e = 4 + len(gs)
+        body(ws, 5, e, 15, {5: INT, 6: INT, 7: MONEY0, 8: MONEY0, 9: INT, 10: PCT, 11: MONEY0, 12: PCT, 13: PCT, 14: '0.00"x"'})
+        for i, g in enumerate(gs, 5):
+            paint(ws.cell(i, 2), ws.cell(i, 2).value); ws.cell(i, 1).alignment = Alignment(horizontal='center')
+            ws.cell(i, 15).alignment = Alignment(wrap_text=True, vertical='top'); ws.row_dimensions[i].height = 42
+        pct_cf(ws, f'J5:J{e}'); var_scale(ws, f'K5:K{e}')
+        c = ws.cell(e + 2, 1, LEGEND); c.font = Font(name=F, size=8, italic=True)
+        for col, w in zip('ABCDEFGHIJKLMNO', [7, 12, 26, 30, 8, 8, 13, 13, 10, 10, 15, 11, 11, 11, 60]):
+            ws.column_dimensions[col].width = w
+        ws.freeze_panes = 'D5'
 
     # ---------- Labor Type Review ----------
     ws = wb.create_sheet('Labor Type Review'); ws.sheet_properties.tabColor = 'C9A04B'
@@ -186,33 +284,47 @@ def build(res, matrix, out):
     ws = wb.create_sheet('Matrix Test by Source'); ws.sheet_properties.tabColor = '1F3864'
     title(ws, f'{mt} - Actual vs. Matrix by Parts Source',
           period + f" ROs whose part-bearing lines are all {mt} ({res['totals']['ros']:,}).")
-    cols = ['Source', 'Description', 'Matrix Rule', 'Lines', 'ROs', 'Actual Sale', 'Matrix Sale', 'Lines Match', 'Match %',
-            'Under-Matrix $', 'Under Lines', 'Under Lines Sold at List', 'Over-Matrix $', 'Over Lines',
+    cols = ['Rank', 'Status', 'Source', 'Description', 'Matrix Rule', 'Lines', 'ROs', 'Actual Sale', 'Matrix Sale', 'Lines Match',
+            'Match %', 'Under-Matrix $', 'Under Lines', 'Under Lines Sold at List', 'Over-Matrix $', 'Over Lines',
             'Below-Cost Lines', '$0 List Lines', 'Net Var (Actual-Matrix)']
     header(ws, 4, cols)
     for i, s in enumerate(bs, first):
-        vals = [int(s['source']) if str(s['source']).isdigit() else s['source'], s.get('description', ''),
+        vals = [s['_rank'], s['_status'], int(s['source']) if str(s['source']).isdigit() else s['source'], s.get('description', ''),
                 rule_text(matrix, s['source']), s['lines'], s['ros'], s['actual'], s['matrix'], s['match_lines'],
-                f'=IF(D{i}>0,H{i}/D{i},"")', s['under_amt'], s['under_lines'], s['under_at_list_lines'],
-                s['over_amt'], s['over_lines'], s['below_cost_lines'], s['zero_list_lines'], f'=F{i}-G{i}']
+                f'=IF(F{i}>0,J{i}/F{i},"")', s['under_amt'], s['under_lines'], s['under_at_list_lines'],
+                s['over_amt'], s['over_lines'], s['below_cost_lines'], s['zero_list_lines'], f'=H{i}-I{i}']
         for j, v in enumerate(vals, 1): ws.cell(i, j, v)
-    ws.cell(tot, 1, 'TOTAL'); ws.cell(tot, 2, mt)
-    for j in range(4, 18):
+    ws.cell(tot, 3, 'TOTAL'); ws.cell(tot, 4, mt + ' (tested sources)')
+    for j in range(6, 20):
         Lc = get_column_letter(j)
-        ws.cell(tot, j, {9: f'=H{tot}/D{tot}', 17: f'=F{tot}-G{tot}', 5: res['totals']['ros']}.get(j, f'=SUM({Lc}{first}:{Lc}{last})'))
-    body(ws, first, tot, 17, {4: INT, 5: INT, 6: MONEY0, 7: MONEY0, 8: INT, 9: PCT, 10: MONEY0, 11: INT, 12: INT,
-                              13: MONEY0, 14: INT, 15: INT, 16: INT, 17: MONEY0})
-    for j in range(1, 18):
+        ws.cell(tot, j, {11: f'=J{tot}/F{tot}', 19: f'=H{tot}-I{tot}', 7: res['totals']['ros']}.get(j, f'=SUM({Lc}{first}:{Lc}{last})'))
+    fm = {6: INT, 7: INT, 8: MONEY0, 9: MONEY0, 10: INT, 11: PCT, 12: MONEY0, 13: INT, 14: INT,
+          15: MONEY0, 16: INT, 17: INT, 18: INT, 19: MONEY0}
+    body(ws, first, tot, 19, fm)
+    for i, s in enumerate(bs, first):
+        paint(ws.cell(i, 2), s['_status']); ws.cell(i, 1).alignment = Alignment(horizontal='center')
+    for j in range(1, 20):
         ws.cell(tot, j).font = BB; ws.cell(tot, j).fill = GOLD
-    rng = f'I{first}:I{last}'
-    ws.conditional_formatting.add(rng, CellIsRule(operator='greaterThanOrEqual', formula=['0.95'], fill=GRN, font=Font(color='006100')))
-    ws.conditional_formatting.add(rng, CellIsRule(operator='between', formula=['0.85', '0.9499'], fill=YEL, font=Font(color='9C6500')))
-    ws.conditional_formatting.add(rng, CellIsRule(operator='lessThan', formula=['0.85'], fill=RED, font=Font(color='9C0006')))
-    ws.cell(tot + 2, 1, 'Under/Over use a tolerance of the greater of $0.02 or 0.5% of the matrix unit price. ROs column '
+    if bs:
+        pct_cf(ws, f'K{first}:K{last}'); var_scale(ws, f'S{first}:S{last}')
+        ws.conditional_formatting.add(f'Q{first}:Q{last}', CellIsRule(operator='greaterThan', formula=['0'], fill=RED, font=Font(color='9C0006')))
+        ws.conditional_formatting.add(f'R{first}:R{last}', CellIsRule(operator='greaterThan', formula=['0'], fill=YEL, font=Font(color='9C6500')))
+    r = tot + 1
+    if nt:
+        r += 1; ws.cell(r, 3, 'Not tested - no usable matrix rule (stored price field, no matrix row, or excluded)').font = BB
+        for s in nt:
+            r += 1
+            vals = ['', 'Not tested', int(s['source']) if str(s['source']).isdigit() else s['source'], s.get('description', ''),
+                    s.get('untested_reason') or rule_text(matrix, s['source']), s['lines'], s['ros'], s['actual']]
+            for j, v in enumerate(vals, 1): ws.cell(r, j, v)
+            body(ws, r, r, 8, fm); paint(ws.cell(r, 2), 'Not tested')
+    ws.cell(r + 2, 1, 'Under/Over use a tolerance of the greater of $0.02 or 0.5% of the matrix unit price. ROs column '
             'is distinct per source; the total is distinct ROs overall. Net variance includes sub-tolerance rounding.').font = Font(name=F, size=8, italic=True)
-    ws.column_dimensions['A'].width = 9; ws.column_dimensions['B'].width = 30; ws.column_dimensions['C'].width = 44
-    for j in range(4, 18): ws.column_dimensions[get_column_letter(j)].width = 13
-    ws.freeze_panes = 'D5'
+    ws.cell(r + 3, 1, LEGEND).font = Font(name=F, size=8, italic=True)
+    ws.column_dimensions['A'].width = 7; ws.column_dimensions['B'].width = 12; ws.column_dimensions['C'].width = 9
+    ws.column_dimensions['D'].width = 30; ws.column_dimensions['E'].width = 44
+    for j in range(6, 20): ws.column_dimensions[get_column_letter(j)].width = 13
+    ws.freeze_panes = 'F5'
 
     # ---------- Exceptions ----------
     ex = res.get('exceptions', {})
@@ -222,22 +334,27 @@ def build(res, matrix, out):
           'Every exception line.' if res.get('exceptions_complete') else
           f"Largest {len(ex.get('under', []))} under-matrix and {len(ex.get('over', []))} over-matrix lines by $.")
     header(ws, 4, ['Direction', 'RO #', 'RO Line', 'Open Date', 'Part Number', 'Source', 'Qty', 'Unit Cost', 'List',
-                   'Unit Sale', 'Matrix Price', 'Ext Variance $', 'Sale vs List %', 'Likely Cause'])
+                   'Unit Sale', 'Matrix Price', 'Ext Variance $', 'Sale vs List %', 'Likely Cause', 'Rank'])
     r = 5
     for d, label in (('under', 'Under'), ('over', 'Over')):
-        for e in ex.get(d, []):
+        for k, e in enumerate(sorted(ex.get(d, []), key=lambda e: e['var'] if d == 'under' else -e['var']), 1):
             ro, line, dt = split_key(e['key'])
             vals = [label, int(ro) if ro.isdigit() else ro, line, dt, e['part'], int(e['source']) if str(e['source']).isdigit() else e['source'],
                     e['qty'], e['unit_cost'], e['list'], e['unit_sale'], f'=IF(G{r}<>0,J{r}-L{r}/G{r},"")', e['var'],
-                    f'=IF(I{r}>0,J{r}/I{r}-1,"no list")', cause(e)]
+                    f'=IF(I{r}>0,J{r}/I{r}-1,"no list")', cause(e), f'{label} #{k}']
             for j, v in enumerate(vals, 1): ws.cell(r, j, v)
             r += 1
     if r > 5:
-        body(ws, 5, r - 1, 14, {7: INT, 8: MONEY, 9: MONEY, 10: MONEY, 11: MONEY, 12: MONEY, 13: PCT})
+        body(ws, 5, r - 1, 15, {7: INT, 8: MONEY, 9: MONEY, 10: MONEY, 11: MONEY, 12: MONEY, 13: PCT})
         for rr in range(5, r):
             f = ws.cell(rr, 14).value
             ws.cell(rr, 14).fill = RED if f in ('Sold below cost', 'Priced far above list') else (YEL if f.startswith('$0') else GREY)
-    for col, w in zip('ABCDEFGHIJKLMN', [10, 9, 8, 11, 18, 8, 6, 11, 11, 11, 12, 13, 12, 36]): ws.column_dimensions[col].width = w
+            ws.cell(rr, 1).fill = RED if ws.cell(rr, 1).value == 'Under' else YEL
+            ws.cell(rr, 15).alignment = Alignment(horizontal='center')
+        var_scale(ws, f'L5:L{r - 1}')
+        ws.cell(r + 1, 1, 'Direction: red = sold under matrix, yellow = sold over matrix. Ext Variance shading: darker red = '
+                'bigger shortfall, green = above matrix. Likely Cause: red = below cost or far above list, yellow = $0 list.').font = Font(name=F, size=8, italic=True)
+    for col, w in zip('ABCDEFGHIJKLMNO', [10, 9, 8, 11, 18, 8, 6, 11, 11, 11, 12, 13, 12, 36, 10]): ws.column_dimensions[col].width = w
     ws.freeze_panes = 'A5'
 
     # ---------- Extra analysis sheets (optional) ----------
