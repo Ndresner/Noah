@@ -119,6 +119,9 @@ Project lives in `day2-deck/`. Read `day2-deck/CLAUDE.md` first: it holds the me
 **Parts Counter Pay Plan Examples** (reference, ad hoc)
 Terms of 11 signed parts counter pay plans (top 10 parts-gross stores; Chevrolet LV has two), no names: `reference/parts_counter_pay_plans/plans.json` (read its README). Use when someone asks how parts counter / parts staff are paid across the group or wants example pay plans. Rebuild the 3-tab workbook (Plan Comparison with estimates at a benchmark store's volume, Pay Structures, Plan Documents) with `tools/pay_plans/build_parts_counter_pay_plans.py`, then recalc. Confirm plans are still current before reusing; never add employee names; never commit the workbook.
 
+**Warranty Labor Rate / Parts Markup – in-house submissions** (project, in progress)
+Project lives in `warranty-rate/`. Read `warranty-rate/README.md` first: goal (replace the DealerUplift/Armatus vendor), state statutes (`statutes/`), OEM procedure summaries (`oem_policies/`), per-store labor types (`config/store_labor_types.json`), build scripts and findings. Workbooks, CSVs and Qlik JSON contain customer/RO detail — scratchpad only, never commit.
+
 **Other builds on file:** SWE (Service Website Effectiveness) Analysis, Used Tire Disposal Cost Analysis, Used Oil Reimbursement Comparison, Voice AI Deployment Tracker, Opcode Legend Reformatter, Pay Plan Calculator, Work Type Mix Report, Honda Henderson/Honda North Productivity Reports, BOB Stats Summary formatting.
 
 ## Full narrative reference
