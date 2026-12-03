@@ -1,0 +1,283 @@
+{
+ "_readme": "Schema for build_report.py. Values are illustrative (names removed). tech_cat: tech -> category -> [hrs, lines, labor sale, labor cost]. tech_month: tech -> month -> [hrs, easy hrs, sale, cost]. adv_tech: advisor -> tech -> [hrs, easy hrs]. techs: tech -> [name, ADP title, group]. Findings and notes are written per run from the numbers.",
+ "store": "<Store display name>",
+ "division": "<Qlik Division>",
+ "period": "Sep 1 - Nov 30, 2026",
+ "months": [
+  "Sep",
+  "Oct",
+  "Nov"
+ ],
+ "techs": {
+  "1001": [
+   "<Tech name>",
+   "Service Technician",
+   "Line"
+  ],
+  "1002": [
+   "<Tech name>",
+   "Service Technician",
+   "Express / quick service"
+  ]
+ },
+ "tech_cat": {
+  "1001": {
+   "Maint packages": [
+    40.4,
+    19,
+    7459.21,
+    2100.8
+   ],
+   "Diagnostic / repair": [
+    468.6,
+    158,
+    127616.21,
+    24367.2
+   ]
+  },
+  "1002": {
+   "Oil service": [
+    87,
+    87,
+    6335.67,
+    2610
+   ]
+  }
+ },
+ "tech_month": {
+  "1001": {
+   "Sep": [
+    293,
+    76.4,
+    69659.71,
+    15236
+   ],
+   "Oct": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "Nov": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "1002": {
+   "Sep": [
+    87,
+    87,
+    6335.67,
+    2610
+   ],
+   "Oct": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "Nov": [
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ },
+ "adv_tech": {
+  "<LAST,FIRST>": {
+   "1001": [
+    67,
+    6.5
+   ],
+   "1002": [
+    49.8,
+    35.7
+   ]
+  }
+ },
+ "categories": [
+  "Maint packages",
+  "Oil service",
+  "Fluid & fuel services",
+  "Alignments",
+  "Brakes",
+  "Batteries",
+  "Tires & balance",
+  "Used-car inspections",
+  "Quick / low pay",
+  "Diagnostic / repair",
+  "Warranty",
+  "All other"
+ ],
+ "easy_categories": [
+  "Maint packages",
+  "Oil service",
+  "Fluid & fuel services",
+  "Alignments",
+  "Brakes",
+  "Batteries",
+  "Tires & balance",
+  "Used-car inspections"
+ ],
+ "group_order": [
+  "Line",
+  "Express / quick service",
+  "Used-car / recon"
+ ],
+ "excluded_groups": [
+  "Team leader / foreman"
+ ],
+ "high_cost_min": 45,
+ "min_advisor_hrs": 25,
+ "scenario": {
+  "hours": 87,
+  "from_rate": 51.59,
+  "to_rate": 30,
+  "repair_elr": 267.88
+ },
+ "scorecard_note": "Fair share = the tech's share of their group's total flagged hours. If a tech turns 15% of the group's hours, a fair split gives them about 15% of the group's easy-money hours. Points vs. fair share: green within 5 points, yellow 5-10, red 10+. Labor cost per flag hour = labor cost on the tech's RO lines / flagged hours (the posted tech rate). Team leader / foremen are listed for reference only: their hours are almost all warranty, so they are not compared.",
+ "job_group_note": "Effective labor rate = labor sale / flagged hours. Labor GP% = (labor sale - labor cost) / labor sale. Internal ISP lines are posted at cost (0% GP) and sit in Quick / low pay, Diagnostic / repair and All other. Labor cost is the posted technician cost on each line, so it already reflects who did the job.",
+ "scenario_notes": [
+  "Store labor cost = sum of (each tech's flagged hours x their rate). It does not depend on which jobs each tech does, so moving work between techs changes gross only in the cases below.",
+  "A: the high-cost tech simply flags fewer hours (and earns less). B: they backfill with work another tech would have done anyway (no change, the cost just moves). C: they backfill with repair work the shop is currently not getting (waiting, turned away or sublet). Only C adds real gross, and it needs demand the shop isn't capturing today.",
+  "Default inputs: 87 oil changes done by the high-cost line techs this quarter (1.0 hr each), moved to an express tech at $30/hr. Repair rate = this store's diagnostic/repair effective labor rate."
+ ],
+ "job_mix_note": "Read across a row to see a technician's work mix. Warranty = all WL/WLJ labor-type lines, whatever the op code. All other = everything not in a named group (MPI, MISC, NC, etc.).",
+ "job_definitions": [
+  [
+   "Easy money",
+   "Maintenance packages",
+   "Any op code that starts with a digit and contains K (10K, 10.5K, 10.5KMV, 16K, 16KV8, 21K, 31.5K, 32K, 32KV8, 42K, 48K, 63K, 64K, 64KV8, 80K, 84KMV, 84KV6, 96K)",
+   "Land Rover / Jaguar scheduled services",
+   "1.6-6.1 (avg 2.4)",
+   271
+  ],
+  [
+   "Easy money",
+   "Oil service",
+   "LOF",
+   "Oil and filter change",
+   "1.0",
+   446
+  ],
+  [
+   "Easy money",
+   "Fluid & fuel services",
+   "BFLUID, BGFUEL, BGFLUSH",
+   "Brake fluid, fuel system service, engine oil exchange",
+   "1.0-3.0",
+   177
+  ],
+  [
+   "Easy money",
+   "Alignments",
+   "ALIGN",
+   "4-wheel alignment",
+   "2.0",
+   246
+  ],
+  [
+   "Easy money",
+   "Brakes",
+   "BRAKE1, BRAKE2, BRAKE3",
+   "Rear pads; pads and rotors",
+   "1.6-2.5",
+   137
+  ],
+  [
+   "Easy money",
+   "Batteries",
+   "BATT1, BATT2",
+   "Battery test and replace; install customer battery",
+   "1.0-2.0",
+   127
+  ],
+  [
+   "Easy money",
+   "Tires & balance",
+   "BALANCE, TIRE2, TIRE3, TIRE4",
+   "Rotate/balance, tire replacement, run-flat transfer",
+   "1.0-2.0",
+   257
+  ],
+  [
+   "Easy money",
+   "Used-car inspections",
+   "CPO, SAFETY",
+   "CPO certification, used-car safety inspection",
+   "1.0-2.0",
+   173
+  ],
+  [
+   "Not easy money",
+   "Quick / low pay",
+   "OAF, CABIN, EFILTER, TIRE1, SMOG, DEC",
+   "Recon oil service, filters, flat repair, smog, complimentary MPI",
+   "0.3-1.5",
+   431
+  ],
+  [
+   "Not easy money",
+   "Diagnostic / repair",
+   "GENERAL, DIAG1, DIAG2, DIAG, LEAKDIAG, EXDIAG and the numeric CDK repair codes (2, 10, 12, 19, 26, 60, 76, 82, 86, 88...) on non-warranty labor types",
+   "Customer concerns, diagnosis and repair (customer pay, extended warranty, internal)",
+   "varies",
+   1025
+  ],
+  [
+   "Not easy money",
+   "Warranty",
+   "Labor types WL, WLJ (any op code)",
+   "Factory warranty, recalls, PDI",
+   "varies",
+   3522
+  ],
+  [
+   "Not easy money",
+   "All other",
+   "Everything else",
+   "MPI, misc, no-charge and other lines",
+   "varies",
+   211
+  ]
+ ],
+ "job_def_note": "Easy money = repeatable menu-style jobs that pay 1 or more flagged hours per job. Oil changes are included because each pays 1.0 hour here; drop them from the list if the shop treats them differently. Clock (actual) time is not used: it is only reliably recorded on warranty lines.",
+ "findings": [
+  "<1. fairness by group>",
+  "<2. high-cost tier share of easy hrs vs share of hrs>",
+  "<3. labor GP% by job group / oil changes>",
+  "<4. what reassignment is worth (A/B/C) + utilization>",
+  "<5. trends to watch>"
+ ],
+ "monthly_note": "<month trends>",
+ "dispatch_note": "High-cost = line techs at $45+ per flag hour. Points = the high-cost techs' share of the advisor's line easy-money hours minus their share of the advisor's line flagged hours. Negative means the advisor sends the high-cost techs less easy work than their share of the work. <store-specific advisor notes>",
+ "methodology": [
+  [
+   "Fair share",
+   "Within each group: share of the group's easy-money hours minus share of the group's total flagged hours, in percentage points."
+  ],
+  [
+   "Gross impact",
+   "Department labor cost depends on hours by tech, not on job type by tech. The Cost & Gross tab shows the per-line gross difference (what the SM sees on each RO) and a scenario calculator for what moving hours is actually worth."
+  ],
+  [
+   "Confidential",
+   "Contains employee names, production and labor cost per hour. For the service manager and Fixed Ops leadership only."
+  ],
+  [
+   "Source",
+   "<Division, dates, fields>"
+  ],
+  [
+   "Names",
+   "<source of tech names>"
+  ],
+  [
+   "Groups",
+   "<how groups were set>"
+  ]
+ ]
+}
