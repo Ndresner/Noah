@@ -1,0 +1,53 @@
+{
+  "_readme": "Per-store job-group definitions for the Technician Work Distribution report. Op codes only (no names, pay or RO detail). Category order = display order; easy_categories must be a leading block of categories. warranty_labor_types are classed as Warranty before any op-code rule. Confirm the easy-money list with the service manager for a new store and record changes here with the date.",
+  "LR LV": {
+    "store": "Land Rover Las Vegas",
+    "confirmed": "proposed Dec 3, 2026 (not yet reviewed by SM Matthew Stanley)",
+    "warranty_labor_types": ["WL", "WLJ"],
+    "categories": [
+      {"name": "Maint packages", "easy": true, "rule": "IsNum(Left(op,1)) and Index(Upper(op),'K')>0", "ops": []},
+      {"name": "Oil service", "easy": true, "ops": ["LOF"]},
+      {"name": "Fluid & fuel services", "easy": true, "ops": ["BFLUID", "BGFUEL", "BGFLUSH"]},
+      {"name": "Alignments", "easy": true, "ops": ["ALIGN"]},
+      {"name": "Brakes", "easy": true, "ops": ["BRAKE1", "BRAKE2", "BRAKE3"]},
+      {"name": "Batteries", "easy": true, "ops": ["BATT1", "BATT2"]},
+      {"name": "Tires & balance", "easy": true, "ops": ["BALANCE", "TIRE2", "TIRE3", "TIRE4"]},
+      {"name": "Used-car inspections", "easy": true, "ops": ["CPO", "SAFETY"]},
+      {"name": "Quick / low pay", "easy": false, "ops": ["OAF", "CABIN", "EFILTER", "TIRE1", "SMOG", "DEC"]},
+      {"name": "Diagnostic / repair", "easy": false, "ops": ["GENERAL", "DIAG1", "DIAG2", "DIAG", "LEAKDIAG", "EXDIAG"], "rule": "or IsNum(op)"},
+      {"name": "Warranty", "easy": false, "ops": [], "rule": "labor type in warranty_labor_types"},
+      {"name": "All other", "easy": false, "ops": [], "rule": "everything else"}
+    ],
+    "groups": {
+      "Line": ["1006", "14884", "14895", "1030", "1033", "14900", "1034", "14901", "1031", "14903", "1036"],
+      "Express / quick service": ["1012", "14902", "1038"],
+      "Used-car / recon": ["14757", "1026"],
+      "Team leader / foreman": ["14850", "14894", "14759"]
+    },
+    "groups_note": "Inferred from work mix + advisor (Ryan Stehli writes used-car work), Sep-Nov 2026. Confirm with the SM.",
+    "high_cost_min": 45
+  },
+  "SUBARU ST GEORGE": {
+    "store": "Subaru St George",
+    "confirmed": "Nov 6, 2026 run; SM Billy Russell replied it 'all tracks' (Nov 6). Matthias Larsen = hybrid express/main shop; Michael Labrecque = used-car tech; Jose Zambrano = 3rd express tech (only two express bays).",
+    "warranty_labor_types": [],
+    "categories": [
+      {"name": "Maint packages", "easy": true, "ops": ["BLUE30", "BLUE60", "BLUE60T", "BLUE606"]},
+      {"name": "Fuel induction", "easy": true, "ops": ["INDS", "IND"]},
+      {"name": "CVT fluid", "easy": true, "ops": ["CVT"]},
+      {"name": "Alignments", "easy": true, "ops": ["4WA", "4WAC", "4WAT"]},
+      {"name": "Brakes", "easy": true, "ops": ["BRR", "BFRT"]},
+      {"name": "Fluid services", "easy": true, "ops": ["CF", "DIFF", "BF"]},
+      {"name": "Quick / low pay", "easy": false, "ops": ["GREENS", "GREEN", "LOFS", "LOF", "ILOF", "FLOFS", "AF", "CAB", "2T"]},
+      {"name": "Diagnostic / repair", "easy": false, "ops": ["INFO", "DIAG", "CEL", "LCA", "AC", "TRANS"]},
+      {"name": "All other", "easy": false, "ops": [], "rule": "everything else"}
+    ],
+    "groups": {
+      "Line": ["93781", "93475", "94078", "93844", "94073", "29076", "94008"],
+      "Express / lube": ["93993", "93721", "93544", "94033"],
+      "Used-car": ["93491"]
+    },
+    "high_cost_min": null,
+    "note": "Original run (Aug-Oct 2026) had no cost layer and no Warranty category (warranty lines were classed by op code). Re-runs should add both."
+  }
+}
