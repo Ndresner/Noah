@@ -52,6 +52,7 @@ Q="python3 -I $S/qlik_queries.py --division '<DIV>' --start 2026-08-01 --end 202
      The defaults are Subaru St George's. Other stores' op codes differ, so propose lists from `profile` and `ops`, then confirm.
    - **Retail-only CP with contract visits still reported** (Honda reference, Nov 2026): pass the non-retail C labor types (service contract / extended warranty / goodwill / employee) to `--cp-exclude`, and put the contract/ext-warranty/goodwill ones in `--wsc` too. They drop out of the one-line rate but show on Warranty Visits as their own group ("how often did we sell retail work on a Honda Care / extended-warranty claim"). The warranty-visit set is every W-pay labor type plus the `--wsc` types, minus `--pdi`.
    - Honda Henderson / Honda North, Aug-Oct 2026: oil `B1,OC,FA,FC`; repair `10,DIAG,GEN,GENERAL,CEL,LEAKDIAG,RFR,BAT,R134,R1234`; `--ws W`; `--wsm WSP` (Henderson) / `WSP,WM` (North, WM = Honda Care Maintenance); `--cp-exclude` Henderson `CHC,CHCC,CXC,CXW` with `--wsc CHC,CHCC,CXW` (CXC = employee; CHC/CHCC/CH = Honda Care, CXW = extended warranty, CGWW = goodwill, WSP = Honda Service Pass, WM = Honda Care Maintenance; all confirmed by Noah, Nov 30 2026), North `CH,CHC,CGWW,CEMP` with `--wsc CH,CHC,CGWW` (CEMP = employee). Neither store uses C split tickets.
+   - Land Rover Las Vegas (Division `LR LV`), Sep-Nov 2026 (not yet confirmed by Noah): retail CP = CPL (Land Rover), CPLJ (Jaguar); `--cp-exclude CE,CEJ,CLDED,CJDED,CEMP` with `--wsc CE,CEJ,CLDED,CJDED` (CE/CEJ = extended warranty/service contract; CLDED/CJDED = op LOYAL, customer share of a goodwill offer; CEMP = employee); `--ws WL,WLJ`; no factory-paid maintenance type, so pass a dummy `--wsm ZZNONE --pdi ZZNONE`. Oil = LOF, LOFV8 plus the interval services (10K, 10.5K*, 16K*, 21K*, 32K*, 42K*, 48K*, 63K, 64K*, 80K ...). Repair = GENERAL, DIAG1/2, LEAKDIAG, MISC, SUSP, AC and the numbered system codes (2, 6, 10, 12, 19, 26, 44, 51, 57, 60, 64, 70, 74, 76, 80, 82, 84, 86, 88). No RECALL op code (recall counts are 0). Express = tech 1012 (oil-heavy). 4 C tickets only.
 
 ## Step 2: Pull the bundles
 
@@ -89,7 +90,7 @@ Merging the tickets moved warranty-repair conversion from 38% to 46%.
 
 - Fill in `results.json` per the template. Check that advisor names match across sections.
 - Write plain-language op descriptions for `single_line_ops`.
-- Optional: `extra_findings` and `definitions_extra`.
+- Optional: `extra_findings` (list of strings) and `definitions_extra` (list of `[label, text]` pairs - plain strings crash the builder).
 
 ```bash
 python3 -I $S/build_oneline_report.py --results $W/results.json --out "$W/<Store> - One-Line Customer Pay ROs <Period>.xlsx"
