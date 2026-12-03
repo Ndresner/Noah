@@ -26,6 +26,7 @@ import argparse, calendar, csv, datetime as dt, json, os, re, sys
 from collections import defaultdict, Counter
 import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.formatting.rule import FormulaRule, DataBarRule
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CFG = os.path.join(HERE, "..", "config")
@@ -294,6 +295,13 @@ def header(ws, row, labels, height=None):
         c = ws.cell(row, i, t); c.font = F(bold=True, color="FFFFFF"); c.fill = fill(NAVY)
         c.alignment = Alignment(vertical="center", wrap_text=True); c.border = BOX
     if height: ws.row_dimensions[row].height = height
+# Conditional formatting (Excel applies it on filter/sort too). Confidence colours follow the house green/yellow/red.
+CF_FILL = lambda h: PatternFill(fill_type="solid", start_color="FF" + h, end_color="FF" + h)
+def cf_confidence(ws, rng):
+    """Confirmed = red, Likely = yellow, Review = grey on a Confidence column range like 'C2:C80'."""
+    top = rng.split(":")[0]
+    for val, bg, fg in (("Confirmed", "FFC7CE", "9C0006"), ("Likely", "FFEB9C", "9C6500"), ("Review", "D9D9D9", "404040")):
+        ws.conditional_formatting.add(rng, FormulaRule(formula=[f'{top}="{val}"'], fill=CF_FILL(bg), font=Font(color=fg, bold=val == "Confirmed")))
 def widths(ws, d):
     for k, v in d.items(): ws.column_dimensions[k].width = v
 
@@ -335,6 +343,8 @@ for j in range(1, 25):
     c = FR.cell(T, j); c.fill = fill(GOLD); c.border = BOX; c.font = F(bold=True)
     if j in (13, 14, 15, 16, 22, 24): c.number_format = USD
 FR.freeze_panes = "G2"; FR.auto_filter.ref = f"A1:X{L}"
+if inscope:
+    cf_confidence(FR, f"C2:C{L}")
 widths(FR, dict(A=6, B=34, C=11, D=8, E=20, F=10, G=11, H=13, I=30, J=10, K=24, L=10, M=12, N=13, O=13, P=11, Q=24, R=26, S=12, T=30, U=34, V=13, W=44, X=13))
 
 # Summary
@@ -358,6 +368,8 @@ for j in range(1, 7):
     if j in (4, 5): c.number_format = USD
 S["A13"] = "Check: ties to Flagged ROs tab (should be 0)"
 S["C13"] = f"=C12-'Flagged ROs'!F{T}"; S["D13"] = f"=ROUND(D12-'Flagged ROs'!O{T},2)"; S["E13"] = f"=ROUND(E12-'Flagged ROs'!P{T},2)"
+S.conditional_formatting.add("C13:E13", FormulaRule(formula=["C13<>0"], fill=CF_FILL("FFC7CE"), font=Font(color="9C0006", bold=True)))
+S.conditional_formatting.add("C13:E13", FormulaRule(formula=["C13=0"], fill=CF_FILL("C6EFCE"), font=Font(color="006100")))
 for a in ("A13", "C13", "D13", "E13"): S[a].font = F()
 header(S, 15, ["Store", "Logon #", "Confirmed + Likely ROs", "Policy Sale", "Policy Cost", "All Flagged ROs"], 46.25)
 store_rows = sorted({int(o["logon"]) for o in inscope})
@@ -375,6 +387,8 @@ for lg in store_rows:
 S.cell(r, 1, "TOTAL")
 for col in "CDEF":
     S[f"{col}{r}"] = f"=SUM({col}16:{col}{r - 1})"
+if store_rows:   # bar = Confirmed + Likely ROs, so the worst stores stand out
+    S.conditional_formatting.add(f"C16:C{r - 1}", DataBarRule(start_type="num", start_value=0, end_type="max", color="E06666"))
 for j in range(1, 7):
     c = S.cell(r, j); c.fill = fill(GOLD); c.font = F(bold=True); c.border = BOX
     if j in (4, 5): c.number_format = USD
@@ -430,6 +444,7 @@ if not offs:
     PO.cell(D1, 1, "None this month.").font = F(italic=True)
 else:
     PO.auto_filter.ref = f"A{D0}:P{D2}"
+    cf_confidence(PO, f"P{D1}:P{D2}")
 widths(PO, dict(A=8, B=22, C=10, D=11, E=11, F=28, G=10, H=24, I=11, J=13, K=13, L=13, M=12, N=34, O=40, P=12))
 
 # Summary pointer to the offsets tab
@@ -497,6 +512,7 @@ if not xoffs:
     XO.cell(XD1, 1, "None this month." if A.qlik_other else "Not run (no --qlik-other file).").font = F(italic=True)
 else:
     XO.auto_filter.ref = f"A{XD0}:U{XD2}"
+    cf_confidence(XO, f"U{XD1}:U{XD2}")
 widths(XO, dict(A=8, B=22, C=10, D=11, E=11, F=28, G=10, H=24, I=11, J=13, K=13, L=13, M=12, N=30, O=14, P=13, Q=13, R=40, S=11, T=40, U=12))
 
 r = S.max_row + 2
