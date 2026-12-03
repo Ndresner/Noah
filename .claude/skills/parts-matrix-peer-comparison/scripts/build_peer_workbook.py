@@ -13,6 +13,7 @@ Usage:
 import argparse, json, os, sys
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.formatting.rule import FormulaRule
 from openpyxl.utils import get_column_letter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -37,6 +38,21 @@ def hdr(ws, r, cols):
     for i, h in enumerate(cols, 1):
         c = ws.cell(r, i, h); c.font = H; c.fill = HF; c.border = BOX
         c.alignment = Alignment(wrap_text=True, vertical='center')
+
+
+def cf_fill(h):
+    return PatternFill(fill_type='solid', start_color='FF' + h, end_color='FF' + h)
+
+
+CF_RED = dict(fill=cf_fill('FFC7CE'), font=Font(color='FF9C0006', bold=True))
+CF_YEL = dict(fill=cf_fill('FFEB9C'), font=Font(color='FF9C6500'))
+CF_GRN = dict(fill=cf_fill('C6EFCE'), font=Font(color='FF006100'))
+
+
+def cf_above_below(ws, rng, hi, lo):
+    """Red when the target is priced above peers (formula hi), green when below (formula lo)."""
+    ws.conditional_formatting.add(rng, FormulaRule(formula=[hi], **CF_RED))
+    ws.conditional_formatting.add(rng, FormulaRule(formula=[lo], **CF_GRN))
 
 
 def title(ws, t, sub):
@@ -129,6 +145,9 @@ def build(res, out):
     for j in range(5, nc + 1):
         col = get_column_letter(j)
         c = ws.cell(rt + 1, j, f'={col}{rt}/$D${rt}'); c.number_format = X; c.fill = TGT
+    if peers:  # target's own matrix (col F) vs. peer matrices (G..): red above every peer, green below every peer
+        pr = f'$G${rt + 1}:${get_column_letter(nc)}${rt + 1}'
+        cf_above_below(ws, f'F{rt + 1}', f'F{rt + 1}>MAX({pr})', f'F{rt + 1}<MIN({pr})')
     if 'lines_below_own' in bk:
         ws.cell(rt + 2, 1, f"{bk['lines_below_own']} of {lines} lines sold below {name[tgt]}'s own matrix and "
                            f"{bk.get('lines_above_own', 0)} above (+/- $0.02).").font = NOTE
@@ -157,6 +176,13 @@ def build(res, out):
             c.number_format = {5: PCT, 9: '#,##0', 10: PCT}.get(j, USD)
         if i == 1:
             for j in range(1, 11): ws.cell(rr, j).fill = TGT
+    if len(scen) > 1:  # RO lift needed to break even: <=5% green (achievable), 5-15% yellow, >15% red
+        jr = f'J{r0 + 1}:J{r0 + len(scen) - 1}'
+        ws.conditional_formatting.add(jr, FormulaRule(formula=[f'J{r0 + 1}>0.15'], stopIfTrue=True, **CF_RED))
+        ws.conditional_formatting.add(jr, FormulaRule(formula=[f'J{r0 + 1}>0.05'], stopIfTrue=True, **CF_YEL))
+        ws.conditional_formatting.add(jr, FormulaRule(formula=[f'AND(ISNUMBER(J{r0 + 1}),J{r0 + 1}<=0.05)'], **CF_GRN))
+        note(ws, ra + 2, 'Colors on the lift column: green = 5% or less more repair ROs needed (achievable), '
+                         'yellow = 5-15%, red = over 15% (unlikely to pay back on traffic alone).', 10, height=30)
     ws.cell(ra, 1, 'Labor gross per added repair RO (assumption)').font = B
     c = ws.cell(ra, 2, lab_gross); c.number_format = USD2; c.fill = INPUT
     note(ws, ra + 1, (f"Assumption: each added RO carries the average repair-matrix parts gross at the new price plus {name[tgt]}'s "
@@ -285,8 +311,13 @@ def build(res, out):
         ws.cell(rr, 2).fill = TGT
         lc = 2 + len(keys)
         c = ws.cell(rr, lc, f'=B{rr}/AVERAGE(C{rr}:{get_column_letter(lc - 1)}{rr})-1'); c.number_format = PCT; c.border = BOX
+    gl = get_column_letter(2 + len(keys))
+    gr = f'{gl}5:{gl}{4 + len(CURVE_COSTS)}'  # +/-5% band around the peer average stays uncolored
+    cf_above_below(ws, gr, f'AND(ISNUMBER({gl}5),{gl}5>0.05)', f'AND(ISNUMBER({gl}5),{gl}5<-0.05)')
     rr = 6 + len(CURVE_COSTS)
     ws.cell(rr, 1, 'Main repair source').font = B
+    ws.cell(rr + 1, 1, f'Last column: red = {name[tgt]} more than 5% above the peer average at that part cost, '
+                       'green = more than 5% below.').font = NOTE
     for j, k in enumerate(keys):
         ws.cell(rr, 2 + j, str(S[k].get('main_repair_source')))
     widths(ws, [12] + [18] * len(keys) + [20])
@@ -303,8 +334,11 @@ def build(res, out):
                 for j, v in enumerate([name.get(p, p), idx, n_, d_], 1):
                     c = ws.cell(r + 1 + i, j, v); c.border = BOX
                 ws.cell(r + 1 + i, 2).number_format = '0.000'; ws.cell(r + 1 + i, 4).number_format = USD
+            ir = f'B{r + 1}:B{r + len(sp["index"])}'
+            cf_above_below(ws, ir, f'AND(ISNUMBER(B{r + 1}),B{r + 1}>1.03)', f'AND(ISNUMBER(B{r + 1}),B{r + 1}<0.97)')
             r += 2 + len(sp['index'])
-            ws.cell(r, 1, f'Index < 1.00 = {name[tgt]} cheaper on the same parts, weighted by {name[tgt]} quantity.').font = NOTE
+            ws.cell(r, 1, f'Index < 1.00 = {name[tgt]} cheaper on the same parts, weighted by {name[tgt]} quantity. '
+                          'Red = 3%+ more expensive, green = 3%+ cheaper.').font = NOTE
             r += 2
         for tb in sp.get('tables', []):
             ws.cell(r, 1, tb['heading']).font = SEC; r += 1

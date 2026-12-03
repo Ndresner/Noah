@@ -64,6 +64,7 @@ Then render the PDF pages (`pdftoppm -r 80 -png`) and look at them before sendin
 - `Data`: Store, Year, MonthNum, Month, Service, Parts, Total `=ROUND(E+F,2)`. Prior history in its original order, with the new month appended at the bottom. Pre-opening $0 months stay; they never rank above a real month.
 - `All-Time Records`: record $ and the month it was set (CHOOSE/SUMPRODUCT) per category, banded `F2F2F2`.
 - `Methodology`: source, measure convention, window, partial-month exclusion, restatement note, rank rule, CDK and store-opening notes.
+- **Conditional formatting (live):** Rank columns (C, F, I) and the Data tab's Service / Parts / Total shade each store's all-time #1 month green `C6EFCE/006100` bold and its #2–#3 months light green `E2EFDA/375623` (Data uses a per-store COUNTIFS rank). Data has an autofilter and frozen header, so filtering one store shows its best months. Because it's live, a restatement re-colors without a rebuild; the static record fill on the month sheet stays as the pull-date snapshot.
 
 **PDF** (reportlab, letter, Helvetica, 3 pages):
 - Page 1: navy header band, 4 KPI cards (group Service, Parts, Combined with all-time rank; new combined records count), Executive Summary, "Records Set in <Month>" table (Category / Store / value / prior record / prior record month), near-records note.

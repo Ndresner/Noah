@@ -121,6 +121,8 @@ Never re-save with openpyxl after recalc.
 | Price vs List, Same Part Prices, CP Traffic Trend | Optional |
 | Methodology | How each number was built, and limitations |
 
+**Conditional formatting (red = target priced above peers, green = below):** Break-Even multiple-of-list for the target matrix (red above every peer, green below every peer); Break-Even "Lift vs. ROs" (green ≤5%, yellow 5–15%, red >15% more repair ROs needed); Matrix Curves "vs. peer avg" (red >+5%, green <−5%); Same Part Prices index (red >1.03, green <0.97).
+
 ## Step 6: Clean up and deliver
 
 - Clear every state you loaded (`qlik_clear_selections` with each stateName).

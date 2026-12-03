@@ -28,6 +28,7 @@ import subprocess
 import sys
 
 import openpyxl
+from openpyxl.formatting.rule import FormulaRule
 from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
 MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -235,6 +236,20 @@ def f(size=10, bold=False, italic=False, color=None):
     return Font(name=ARIAL, size=size, bold=bold, italic=italic, color=color)
 
 
+def cf_fill(h):
+    return PatternFill(fill_type="solid", start_color="FF" + h, end_color="FF" + h)
+
+
+def cf_rank(ws, rng, rank_expr):
+    """Live rank shading: 1 = record (green, bold), 2-3 = near-record (light green)."""
+    ws.conditional_formatting.add(rng, FormulaRule(
+        formula=[f"{rank_expr}=1"], stopIfTrue=True,
+        fill=cf_fill("C6EFCE"), font=Font(color="FF006100", bold=True)))
+    ws.conditional_formatting.add(rng, FormulaRule(
+        formula=[f"AND({rank_expr}>=2,{rank_expr}<=3)"],
+        fill=cf_fill("E2EFDA"), font=Font(color="FF375623")))
+
+
 def write_xlsx(path, rows, res, order, year, month, pull, first_year, restatement_note,
                openings, cdk_note):
     mon, MONU = MON[month-1], MON[month-1].upper()
@@ -294,6 +309,9 @@ def write_xlsx(path, rows, res, order, year, month, pull, first_year, restatemen
         ws.cell(tr, c).border = BOX
         if c in (1, 2, 5, 8):
             ws.cell(tr, c).font = f(bold=True)
+    if order:
+        for L in "CFI":  # rank columns; live, so a restatement re-colors them
+            cf_rank(ws, f"{L}5:{L}{tr-1}", f"{L}5")
     for col, w in zip("ABCDEFGHIJ", (26, 13, 7, 13, 13, 7, 13, 13, 7, 13)):
         ws.column_dimensions[col].width = w
     ws.freeze_panes = "B5"
@@ -312,8 +330,12 @@ def write_xlsx(path, rows, res, order, year, month, pull, first_year, restatemen
                 x.number_format = MONEY
         x = d.cell(i, 7, f"=ROUND(E{i}+F{i},2)")
         x.font, x.number_format = f(), MONEY
+    for L in "EFG":  # each store's best month (green) and #2-#3 months (light green)
+        cf_rank(d, f"{L}2:{L}{n}", f"(COUNTIFS($A$2:$A${n},$A2,{L}$2:{L}${n},\">\"&{L}2)+1)")
     for col, w in zip("ABCDEFG", (26, 7, 10, 7, 12, 12, 12)):
         d.column_dimensions[col].width = w
+    d.auto_filter.ref = f"A1:G{n}"
+    d.freeze_panes = "A2"
 
     # --- All-Time Records
     a = wb.create_sheet("All-Time Records")
@@ -363,6 +385,8 @@ def write_xlsx(path, rows, res, order, year, month, pull, first_year, restatemen
         "All values on the report tabs are live formulas (SUMIFS / COUNTIFS / SUMPRODUCT) against the Data tab.",
         f"Green highlight = new all-time record set in {MONTH_FULL[month-1]} {year} "
         f"(static formatting, snapshot as of pull date).",
+        "Conditional formatting (live): Rank columns and the Data tab shade each store's all-time #1 month "
+        "green (bold) and its #2-#3 months light green. Filter the Data tab by Store to see a store's best months.",
         None,
         f"Data note: {cdk_note} Does not affect record maxima.",
         f"New stores enter history at opening: {openings}.",

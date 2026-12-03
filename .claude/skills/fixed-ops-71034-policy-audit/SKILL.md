@@ -159,6 +159,7 @@ Send the workbook. Lead with:
   - Columns A–V, sorted by Sort, then logon, close date, RO. U = Credit Reclass Pattern, V = Labor Credit Offset, W = Other-Type Credit Pattern, X = Other-Type Labor Credit (amber `FFEB9C/9C6500`).
   - O = `=M+N`. Gold TOTAL row with COUNTA/SUM.
   - Freeze at G2 and autofilter.
+- **Conditional formatting (live):** Confidence on Flagged ROs (C), Policy Offsets (P) and Cross-Type Offsets (U): Confirmed red `FFC7CE/9C0006` bold, Likely yellow `FFEB9C/9C6500`, Review grey `D9D9D9/404040`. Summary tie-out row C13:E13 is green at 0, red otherwise. Data bar on the store table's Confirmed + Likely column. Net-$0 reclass ROs keep their static amber Pattern-column fill.
 - **Widths:**
   - Summary: A46 B12 C8 D13 E13 F70.
   - Flagged ROs: A6 B34 C11 D8 E20 F10 G11 H13 I30 J10 K24 L10 M12 N13 O13 P11 Q24 R26 S12 T30 U34 V13 W44 X13.
