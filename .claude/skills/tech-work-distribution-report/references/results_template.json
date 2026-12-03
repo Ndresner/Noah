@@ -138,7 +138,7 @@
   "to_rate": 30,
   "repair_elr": 267.88
  },
- "scorecard_note": "Fair share = the tech's share of their group's total flagged hours. If a tech turns 15% of the group's hours, a fair split gives them about 15% of the group's easy-money hours. Points vs. fair share: green within 5 points, yellow 5-10, red 10+. Labor cost per flag hour = labor cost on the tech's RO lines / flagged hours (the posted tech rate). Team leader / foremen are listed for reference only: their hours are almost all warranty, so they are not compared.",
+ "scorecard_note": "Fair share = the tech's share of their group's total flagged hours. If a tech turns 15% of the group's hours, a fair split gives them about 15% of the group's easy-money hours. Points vs. fair share: green within 5 points, yellow 5-10, red 10+. Labor cost per flag hour = labor cost on the tech's RO lines / flagged hours (the posted tech rate). Team leader / foremen are listed for reference only: their hours are almost all warranty, so they are not compared. Colors: Points vs. fair share uses the same bands as Flag; orange cost = high-cost tier; Labor GP% on easy-money work red under 65%, yellow 65-75%; blue bars show % of own hours from easy money.",
  "job_group_note": "Effective labor rate = labor sale / flagged hours. Labor GP% = (labor sale - labor cost) / labor sale. Internal ISP lines are posted at cost (0% GP) and sit in Quick / low pay, Diagnostic / repair and All other. Labor cost is the posted technician cost on each line, so it already reflects who did the job.",
  "scenario_notes": [
   "Store labor cost = sum of (each tech's flagged hours x their rate). It does not depend on which jobs each tech does, so moving work between techs changes gross only in the cases below.",

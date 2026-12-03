@@ -16,7 +16,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter as L
 from openpyxl.chart import BarChart, Reference
-from openpyxl.formatting.rule import FormulaRule
+from openpyxl.formatting.rule import FormulaRule, ColorScaleRule, DataBarRule
 
 NAVY = '1F3864'
 H = Font(bold=True, color='FFFFFF'); HF = PatternFill('solid', fgColor=NAVY)
@@ -24,7 +24,7 @@ T = Font(bold=True, size=14, color=NAVY); B = Font(bold=True); SEC = Font(bold=T
 NOTE = Font(italic=True, color='595959')
 GREY = PatternFill('solid', fgColor='D9D9D9'); INPUT = PatternFill('solid', fgColor='FFF2CC')
 cff = lambda h: PatternFill(fill_type='solid', start_color='FF' + h, end_color='FF' + h)
-CF_RED, CF_YEL, CF_GRN = cff('FFC7CE'), cff('FFEB9C'), cff('C6EFCE')
+CF_RED, CF_YEL, CF_GRN, CF_ORG = cff('FFC7CE'), cff('FFEB9C'), cff('C6EFCE'), cff('FCE4D6')
 thin = Side(style='thin', color='BFBFBF'); BOX = Border(top=thin, bottom=thin, left=thin, right=thin)
 PCT, USD, USD2, N0, N1 = '0.0%', '$#,##0', '$#,##0.00', '#,##0', '#,##0.0'
 
@@ -103,7 +103,7 @@ def main():
     cols = ['Technician', 'Tech #', 'Group', 'Labor cost per flag hr', 'Total flagged hrs', 'Easy-money hrs',
             '% of own hours from easy money', 'Share of group easy-money hrs', 'Fair share (share of group hrs)',
             'Points vs. fair share', 'Flag', 'Labor GP% (all work)', 'Labor GP% on easy-money work', 'Oil changes done']
-    hdr(ws, r, cols); r += 1
+    hdr(ws, r, cols); r += 1; sc_first = r
     chart_rows = []
     for g in groups + lead_groups:
         ts = members(g)
@@ -142,6 +142,17 @@ def main():
         put(ws, r, 14, f'=SUM(N{first}:N{last})', N0, True, GREY)
         r += 2
     sc_end = r - 2
+    # Points vs fair share: same bands as the Flag column
+    ws.conditional_formatting.add(f'J8:J{sc_end}', FormulaRule(formula=['AND(ISNUMBER(J8),ABS(J8)>=10)'], fill=CF_RED))
+    ws.conditional_formatting.add(f'J8:J{sc_end}', FormulaRule(formula=['AND(ISNUMBER(J8),ABS(J8)>=5,ABS(J8)<10)'], fill=CF_YEL))
+    ws.conditional_formatting.add(f'J8:J{sc_end}', FormulaRule(formula=['AND(ISNUMBER(J8),ABS(J8)<5)'], fill=CF_GRN))
+    # High-cost techs: orange cost cell so the cost tier is visible next to their work mix
+    ws.conditional_formatting.add(f'D8:D{sc_end}', FormulaRule(formula=[f'AND(ISNUMBER(D8),D8>={hi},LEN(B8)>0)'], fill=CF_ORG))
+    # Labor GP% on easy-money work: red under 65%, yellow 65-75%
+    ws.conditional_formatting.add(f'M8:M{sc_end}', FormulaRule(formula=['AND(ISNUMBER(M8),M8<0.65)'], fill=CF_RED))
+    ws.conditional_formatting.add(f'M8:M{sc_end}', FormulaRule(formula=['AND(ISNUMBER(M8),M8>=0.65,M8<0.75)'], fill=CF_YEL))
+    # % of own hours from easy money: data bar for a quick visual rank
+    ws.conditional_formatting.add(f'G8:G{sc_end}', DataBarRule(start_type='num', start_value=0, end_type='num', end_value=1, color='5B9BD5'))
     ws.conditional_formatting.add(f'K8:K{sc_end}', FormulaRule(formula=['K8="In line"'], fill=CF_GRN))
     ws.conditional_formatting.add(f'K8:K{sc_end}', FormulaRule(formula=['K8="Watch"'], fill=CF_YEL))
     ws.conditional_formatting.add(f'K8:K{sc_end}', FormulaRule(formula=['K8="Well off fair share"'], fill=CF_RED))
@@ -157,7 +168,7 @@ def main():
     ch.legend = None; ch.height = 11; ch.width = 16; ch.y_axis.numFmt = '0%'; ch.x_axis.scaling.orientation = 'maxMin'
     ws.add_chart(ch, f'A{r}')
     widths(ws, [24, 8, 22, 12, 11, 11, 13, 13, 13, 11, 18, 12, 13, 10, 3, 18, 14])
-    ws.freeze_panes = 'B8'
+    ws.freeze_panes = f'B{sc_first}'
 
     # ---------------- Cost & Gross ----------------
     ws = wb.create_sheet('Cost & Gross')
@@ -215,6 +226,8 @@ def main():
         put(ws, r, 1, nm); put(ws, r, 2, n, N0); put(ws, r, 3, f'=B{r}/SUM(B${o0}:B${o0+len(oil_sets)-1})', PCT)
         put(ws, r, 4, round(k / h, 2) if h else 0, USD2); put(ws, r, 5, round((s - k) / n, 2), USD2)
         put(ws, r, 6, round((s - k) / s, 4) if s else 0, PCT); r += 1
+    ws.conditional_formatting.add(f'F{o0}:F{r-1}', FormulaRule(formula=[f'F{o0}<0.4'], fill=CF_RED))
+    ws.conditional_formatting.add(f'F{o0}:F{r-1}', FormulaRule(formula=[f'AND(F{o0}>=0.4,F{o0}<0.55)'], fill=CF_YEL))
     r += 1
     ws.cell(r, 1, 'What reassigning work is worth (edit the yellow cells)').font = SEC; r += 1
     for txt in d['scenario_notes']:
@@ -263,7 +276,10 @@ def main():
         for c in range(4, len(cols) + 1):
             put(ws, r, c, f'=IFERROR({L(c)}{m0+i}/$C{m0+i},0)', PCT)
         r += 1
-    para(ws, r + 1, d['job_mix_note'], len(cols), font=NOTE)
+    p0 = r - len(order)
+    for c in range(4, len(cols) + 1):   # per job group: compare techs down the column
+        ws.conditional_formatting.add(f'{L(c)}{p0}:{L(c)}{r-1}', ColorScaleRule(start_type='min', start_color='FFFFFF', end_type='max', end_color='5B9BD5'))
+    para(ws, r + 1, d['job_mix_note'] + ' Shading on the % table: darker = a bigger share of that tech\'s hours, compared within each column.', len(cols), font=NOTE)
     widths(ws, [24, 20, 10] + [11] * (len(cols) - 3)); ws.freeze_panes = 'C5'
 
     # ---------------- Monthly ----------------
@@ -281,7 +297,10 @@ def main():
             put(ws, r, 3 + nm + i, f'=IFERROR({L(3+i)}{r}/{L(3+2*nm+i)}{r},0)', PCT)
             put(ws, r, 3 + 3 * nm + i, round(v[3] / v[0], 2) if v[0] > 0 else None, USD2)
         r += 1
-    para(ws, r + 1, d['monthly_note'], len(cols), font=NOTE)
+    for i in range(1, nm):              # % of hrs moved 15+ points vs prior month
+        cc, pc, pt = L(3 + nm + i), L(3 + nm + i - 1), L(3 + 2 * nm + i - 1)   # pt = prior month total hrs (skip new hires)
+        ws.conditional_formatting.add(f'{cc}5:{cc}{r-1}', FormulaRule(formula=[f'AND(ISNUMBER({pc}5),{pt}5>0,ABS({cc}5-{pc}5)>=0.15)'], fill=CF_YEL))
+    para(ws, r + 1, d['monthly_note'] + ' Yellow = easy-money share moved 15+ points from the prior month.', len(cols), font=NOTE)
     widths(ws, [24, 20] + [10] * (len(cols) - 2)); ws.freeze_panes = 'C5'
 
     # ---------------- Dispatch ----------------
