@@ -23,7 +23,7 @@ Source: Toyota Warranty Policy 7.1, 7.2, 7.3 (7/24) and 7.4 (1/26) PDFs, plus th
 |---|---|---|---|
 | Toyota Flagstaff (AZ) | 11/19/2026 (final CPI increase) | term ended with this increase; can file Option B manually | new rate effective no earlier than ~11/19/2027 if the 12 months run from the last increase – confirm with Region whether a CPI step counts; the 120-day RO window and start-date request can start earlier |
 | Toyota Spokane (WA) | April 2026 (manual Option B) | not enrolled (left CPI; increases only 1–3%) | ~April 2027; Ron Passmore files manually each year and got +$13 to +$23 per year for the last three years |
-| Toyota Henderson (NV) | 12/8/2025 | CPI term 11/8/2022–11/8/2025; DSPM checking whether locked in for another 3 years (12/8/2025 step may have been CPI – asked) | 12/8/2026 if not on CPI |
+| Toyota Henderson (NV) | 12/8/2025 | CPI term 11/8/2022–11/8/2025; a statutory filing would cancel CPI (Armatus); DSPM checking renewal terms | 12/8/2026 if not on CPI |
 | Toyota Prescott (AZ) | pending reply | pending | |
 
 ## What-if: Toyota Henderson Option B vs. 2.7% CPI (Dec 1, 2026)
@@ -38,3 +38,6 @@ Source: Toyota Warranty Policy 7.1, 7.2, 7.3 (7/24) and 7.4 (1/26) PDFs, plus th
 - Best window $205.37 (ROs opened Aug 1–5) – +$2.32 over the CPI rate ($203.05), ≈ +$151K/yr vs. today, ≈ +$46K/yr vs. CPI.
 - Median $188.60, latest $166.88, low $163.22 – most windows fall below both today's rate and CPI.
 - Caveats: Nevada's statute has no method, and Kia and Ford refuse sample-based NV filings; Toyota's stance is unknown. A statutory request may also conflict with the CPI participation agreement (terms not reviewed). Parts markup in the best labor window ≈ 86%.
+
+### CPI enrollment and statutory filings (Dec 3, 2026)
+Per Armatus (relayed by Noah): filing a statutory submission automatically cancels the store's Toyota CPI (Option A) enrollment, and the statutory rate replaces the CPI rate. No need to opt out first. Not confirmed from the CPI participation agreement itself.
