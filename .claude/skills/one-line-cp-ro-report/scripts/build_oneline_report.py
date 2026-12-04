@@ -16,6 +16,9 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.chart import BarChart, LineChart, Reference
+from openpyxl.chart.label import DataLabelList
+from openpyxl.chart.marker import Marker
+import math
 from openpyxl.formatting.rule import FormulaRule
 
 NAVY, GOLD = '1F3864', 'FFC9A04B'
@@ -271,11 +274,18 @@ def build(res, out):
         ws.cell(rr, 1, a[0]).border = BOX
         c = ws.cell(rr, 2, round(a[1] / (a[1] + a[2]), 4)); c.number_format = PCT; c.border = BOX
         c = ws.cell(rr, 3, round(a[6] / (a[6] + a[7]), 4) if a[6] + a[7] else None); c.number_format = PCT; c.border = BOX
-    ch = BarChart(); ch.type = 'bar'; ch.style = 10; ch.title = 'One-line rate and oil-change-only rate by advisor'
-    ch.add_data(Reference(ws, min_col=2, max_col=3, min_row=r0 + 1, max_row=r0 + 1 + len(MAIN)), titles_from_data=True)
+    # One bar per advisor, best (lowest one-line rate) at the top, value printed on each bar.
+    ch = BarChart(); ch.type = 'bar'; ch.grouping = 'clustered'; ch.title = 'One-line rate by advisor (lower is better)'
+    ch.add_data(Reference(ws, min_col=2, max_col=2, min_row=r0 + 1, max_row=r0 + 1 + len(MAIN)), titles_from_data=True)
     ch.set_categories(Reference(ws, min_col=1, min_row=r0 + 2, max_row=r0 + 1 + len(MAIN)))
-    ch.y_axis.numFmt = '0%'; ch.y_axis.scaling.min = 0; ch.y_axis.scaling.max = 1; ch.x_axis.scaling.orientation = 'maxMin'
-    ch.height = 7.5; ch.width = 16
+    sr = ch.series[0]; sr.graphicalProperties.solidFill = NAVY; sr.graphicalProperties.line.solidFill = NAVY
+    sr.dLbls = DataLabelList(); sr.dLbls.showVal = True; sr.dLbls.showSerName = False; sr.dLbls.showCatName = False; sr.dLbls.showLegendKey = False
+    sr.dLbls.numFmt = '0%'; sr.dLbls.position = 'outEnd'
+    ch.gapWidth = 60; ch.legend = None
+    ch.x_axis.scaling.orientation = 'maxMin'; ch.x_axis.delete = False; ch.x_axis.majorTickMark = 'none'
+    ch.y_axis.delete = False; ch.y_axis.numFmt = '0%'; ch.y_axis.scaling.min = 0; ch.y_axis.scaling.max = 1; ch.y_axis.majorUnit = 0.2
+    ch.y_axis.majorGridlines = None
+    ch.height = max(7.5, 0.75 * len(MAIN) + 2.5); ch.width = 17
     ws.add_chart(ch, f'E{r0}')
     widths(ws, [22, 14, 14, 3, 16, 3, 16, 3, 16, 3, 16, 3])
 
@@ -337,10 +347,18 @@ def build(res, out):
     ws.cell(rt + 2, 1, 'Month'); ws.cell(rt + 2, 2, 'Store one-line rate')
     for m, mlab in enumerate(months):
         ws.cell(rt + 3 + m, 1, mlab); c = ws.cell(rt + 3 + m, 2, f'={get_column_letter(4 + m * 3)}{rt}'); c.number_format = PCT
-    lc = LineChart(); lc.title = 'Store one-line rate by month'; lc.style = 12
+    # Straight line with a dot and a % label on each month.
+    lc = LineChart(); lc.title = 'Store one-line rate by month (lower is better)'
     lc.add_data(Reference(ws, min_col=2, min_row=rt + 2, max_row=rt + 2 + nm), titles_from_data=True)
     lc.set_categories(Reference(ws, min_col=1, min_row=rt + 3, max_row=rt + 2 + nm))
-    lc.y_axis.numFmt = '0%'; lc.legend = None; lc.height = 7; lc.width = 14
+    sr = lc.series[0]; sr.smooth = False
+    sr.graphicalProperties.line.solidFill = NAVY; sr.graphicalProperties.line.width = 28575
+    sr.marker = Marker(symbol='circle', size=9); sr.marker.graphicalProperties.solidFill = NAVY; sr.marker.graphicalProperties.line.solidFill = NAVY
+    sr.dLbls = DataLabelList(); sr.dLbls.showVal = True; sr.dLbls.showSerName = False; sr.dLbls.showCatName = False; sr.dLbls.showLegendKey = False
+    sr.dLbls.numFmt = '0%'; sr.dLbls.position = 't'
+    lo, hi = min(mo), max(mo)
+    lc.y_axis.scaling.min = max(0, math.floor((lo - 0.1) * 10) / 10); lc.y_axis.scaling.max = min(1, math.ceil((hi + 0.1) * 10) / 10); lc.y_axis.majorUnit = 0.1
+    lc.x_axis.delete = False; lc.y_axis.delete = False; lc.y_axis.numFmt = '0%'; lc.legend = None; lc.height = 7.5; lc.width = 15
     ws.add_chart(lc, f'D{rt + 2}')
     widths(ws, [22] + [11, 11, 10] * nm)
 
@@ -523,6 +541,9 @@ def build(res, out):
         ws.cell(4 + i, 1, k).font = B; ws.cell(4 + i, 1).alignment = Alignment(vertical='top')
         c = ws.cell(4 + i, 2, v); c.alignment = Alignment(wrap_text=True, vertical='top'); ws.row_dimensions[4 + i].height = 45
     widths(ws, [20, 120])
+    for sh in wb.worksheets:  # print each tab one page wide, landscape
+        sh.page_setup.orientation = 'landscape'; sh.sheet_properties.pageSetUpPr.fitToPage = True
+        sh.page_setup.fitToWidth = 1; sh.page_setup.fitToHeight = 0
     wb.save(out)
     print(out, 'visits', ONE_TOT + MULTI_TOT, 'one-line', ONE_TOT, f'{ONE_TOT / (ONE_TOT + MULTI_TOT):.1%}', 'C tickets merged', N_C)
 
