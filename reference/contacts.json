@@ -1,6 +1,15 @@
 {
- "_about": "Store leadership contacts (GM, Service, Parts, Business Manager, Controller). One row per store, keyed by ADP company code (same as reference/stores.json). Use this for names/emails when drafting store emails - never guess an address format. Source: \"GMs, BMs, Controllers, Fixed Ops\" workbook from Noah. as_of = date in the source tab name, labels only; confirmed_current = date Noah confirmed the list is up to date. Emails lower-cased; state comes from stores.json. Rebuild with tools/contacts/build_contacts.py when Noah sends an updated workbook; do not hand-edit.",
+ "_about": "Store leadership contacts (GM, Service, Parts, Business Manager, Controller). Group-level contacts (operations team) under \"group\"; one row per store under \"stores\", keyed by ADP company code (same as reference/stores.json). Use this for names/emails when drafting store emails - never guess an address format. Source: \"GMs, BMs, Controllers, Fixed Ops\" workbook from Noah. as_of = date in the source tab name, labels only; confirmed_current = date Noah confirmed the list is up to date. Emails lower-cased; state comes from stores.json. Rebuild with tools/contacts/build_contacts.py when Noah sends an updated workbook; do not hand-edit.",
  "confirmed_current": "2026-11-19",
+ "group": [
+  {
+   "role": "Operations Director",
+   "team": "Operations",
+   "name": "Tommy Rayl",
+   "email": "trayl@findlayauto.com",
+   "note": "Also written Tray or T-Rail; call him Tommy. Given by Noah 2026-12-04."
+  }
+ ],
  "stores": [
   {
    "adp_code": "H4V",

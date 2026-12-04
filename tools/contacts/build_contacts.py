@@ -110,13 +110,20 @@ for (lab, n), msg in FLAGS.items():
     for c in recs[lab]['contacts']:
         if c['name'] == n: c['note'] = msg
 
+# Group-level contacts (not in the workbook). Added by hand here so a rebuild keeps them.
+GROUP = [
+ {'role': 'Operations Director', 'team': 'Operations', 'name': 'Tommy Rayl', 'email': 'trayl@findlayauto.com',
+  'note': 'Also written Tray or T-Rail; call him Tommy. Given by Noah 2026-12-04.'},
+]
+
 order = {s['adp_code']: i for i, s in enumerate(stores)}
-data = {'_about': ('Store leadership contacts (GM, Service, Parts, Business Manager, Controller). One row per store, keyed by ADP company code '
+data = {'_about': ('Store leadership contacts (GM, Service, Parts, Business Manager, Controller). Group-level contacts (operations team) under "group"; one row per store under "stores", keyed by ADP company code '
                    '(same as reference/stores.json). Use this for names/emails when drafting store emails - never guess an address format. '
                    'Source: "GMs, BMs, Controllers, Fixed Ops" workbook from Noah. as_of = date in the source tab name, '
                    'labels only; confirmed_current = date Noah confirmed the list is up to date. Emails lower-cased; state comes from stores.json. '
                    'Rebuild with tools/contacts/build_contacts.py when Noah sends an updated workbook; do not hand-edit.'),
         'confirmed_current': confirmed,
+        'group': GROUP,
         'stores': sorted(recs.values(), key=lambda r: order[r['adp_code']])}
 json.dump(data, open(out, 'w'), indent=1, ensure_ascii=False)
 open(out, 'a').write('\n')
