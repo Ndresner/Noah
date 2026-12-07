@@ -4,7 +4,7 @@
 Takes last month's finished workbook (its Data tab is the full monthly history)
 plus the new month's store-level Service / Parts gross from Qlik, appends the new
 month to Data, applies any post-close restatements, and writes:
-  <Month>_<Year>_Fixed_Ops_Gross_Records.xlsx   (4 tabs, all live formulas)
+  <Month>_<Year>_Fixed_Ops_Gross_Records.xlsx   (5 tabs incl. Per Working Day, all live formulas)
   <Month>_<Year>_Fixed_Ops_Gross_Records.pdf    (3 pages, reportlab)
 
 Usage:
@@ -395,8 +395,246 @@ def write_xlsx(path, rows, res, order, year, month, pull, first_year, restatemen
         if t is not None:
             m.cell(i, 1, t).font = f(bold=(i == 1))
     m.column_dimensions["A"].width = 120
+    write_per_day(wb, rows, order, year, month)
     wb.active = 0
     wb.save(path)
+
+
+# ----------------------------------------------------------------------------- per working day
+def holidays(y):
+    """Holidays excluded from working days: New Year's, Memorial Day, July 4, Labor Day,
+    Thanksgiving, Christmas (actual dates; one that falls on a Sunday is a non-working day anyway)."""
+    def nth(m, wd, k):
+        d = dt.date(y, m, 1)
+        return d + dt.timedelta((wd - d.weekday()) % 7 + 7 * (k - 1))
+    may31 = dt.date(y, 5, 31)
+    return [(dt.date(y, 1, 1), "New Year's Day"), (may31 - dt.timedelta((may31.weekday()) % 7), "Memorial Day"),
+            (dt.date(y, 7, 4), "Independence Day"), (nth(9, 0, 1), "Labor Day"),
+            (nth(11, 3, 4), "Thanksgiving"), (dt.date(y, 12, 25), "Christmas")]
+
+
+def working_days(y, m):
+    """Monday-Saturday, each a full day, minus holidays (Noah, Dec 2026)."""
+    hol = {d for d, _ in holidays(y)}
+    d, n = dt.date(y, m, 1), 0
+    while d.month == m:
+        if d.weekday() != 6 and d not in hol:
+            n += 1
+        d += dt.timedelta(1)
+    return n
+
+
+def per_day_summary(rows, year, month):
+    """Group and store gross per working day, for _summary.json and the email."""
+    py, pm = (year, month - 1) if month > 1 else (year - 1, 12)
+    g, st = {}, {}
+    for s, y, m, _, sv, pt, *_ in rows:
+        g[(y, m)] = g.get((y, m), 0) + sv + pt
+        if sv + pt > 0:
+            st.setdefault(s, {})[(y, m)] = (sv + pt) / working_days(y, m)
+    gd = {k: v / working_days(*k) for k, v in g.items()}
+    rank = lambda d, k: 1 + sum(1 for v in d.values() if v > d[k] + 1e-9)
+    cur, prv = (year, month), (py, pm)
+    out = {"days": working_days(*cur), "prior_days": working_days(*prv),
+           "next_days": working_days(year + (month == 12), month % 12 + 1),
+           "group_per_day": round(gd[cur]), "group_rank": rank(gd, cur), "of_months": len(gd),
+           "prior_per_day": round(gd.get(prv, 0)),
+           "same_month_by_year": {y: round(gd[(y, month)]) for y in sorted({k[0] for k in gd}) if (y, month) in gd},
+           "calendar_effect": round((working_days(*cur) - working_days(*prv)) * gd.get(prv, 0)),
+           "pace_effect": round((gd[cur] - gd.get(prv, 0)) * working_days(*cur)), "stores": {}}
+    out["best_month_pace"] = max(out["same_month_by_year"], key=out["same_month_by_year"].get) == year
+    for s, d in st.items():
+        if cur in d:
+            out["stores"][s] = {"per_day": round(d[cur]), "rank": rank(d, cur),
+                                "vs_prior_pct": round((d[cur] / d[prv] - 1) * 100, 1) if prv in d else None}
+    return out
+
+
+def write_per_day(wb, rows, order, year, month):
+    """'Per Working Day' tab (2nd sheet) + Data helper columns H:I + holiday list on Methodology.
+    Live formulas; working days = NETWORKDAYS.INTL Mon-Sat minus the Methodology holiday list."""
+    ms, d = wb.worksheets[0], wb["Data"]
+    n = d.max_row
+    mon = MON[month - 1]
+    py, pm = (year, month - 1) if month > 1 else (year - 1, 12)
+    nxy, nxm = year + (month == 12), month % 12 + 1
+    lab = lambda y, m: f"{MON[m-1]} {y}"
+    months = sorted({(r[1], r[2]) for r in rows}, reverse=True)
+    GOLD = PatternFill("solid", fgColor="FFFFF2CC")
+    PCT = "+0.0%;-0.0%;0.0%"
+    MON0 = "$#,##0"
+    cf = lambda h: PatternFill(fill_type="solid", start_color="FF" + h, end_color="FF" + h)
+
+    # holiday list at the bottom of Methodology (the formulas read it)
+    mt = wb["Methodology"]
+    m0 = mt.max_row + 2
+    mt.cell(m0, 1, "Per Working Day tab: working days = Monday-Saturday, each a full day, minus the holidays "
+                   "listed below (Sundays and these holidays excluded). Gross per working day = monthly gross / "
+                   "working days. Directional: month-end accounting entries do not scale with days.").font = f()
+    mt.cell(m0, 1).alignment = Alignment(wrap_text=True, vertical="top")
+    mt.row_dimensions[m0].height = 28
+    mt.cell(m0 + 2, 1, "Holidays excluded from working days").font = f(bold=True)
+    hol = [h for y in range(months[-1][0], year + 2) for h in holidays(y)]
+    for i, (hd, nm) in enumerate(hol):
+        x = mt.cell(m0 + 3 + i, 1, hd)
+        x.number_format, x.font, x.alignment = "ddd mmm d, yyyy", f(9), Alignment(horizontal="left")
+        mt.cell(m0 + 3 + i, 2, nm).font = f(9)
+    mt.column_dimensions["B"].width = 18
+    HOL = f"Methodology!$A${m0 + 3}:$A${m0 + 2 + len(hol)}"
+    wdays = lambda dexpr: f'NETWORKDAYS.INTL({dexpr},EOMONTH({dexpr},0),"0000001",{HOL})'
+
+    ws = wb.create_sheet("Per Working Day", 1)
+    T = "'Per Working Day'!"
+    ws["A1"] = f"FINDLAY AUTOMOTIVE GROUP — {MONTH_FULL[month-1].upper()} {year} FIXED OPS GROSS PER WORKING DAY"
+    ws["A1"].font = f(14, bold=True)
+    ws["A2"] = ("Working day = Monday–Saturday (each a full day), excluding New Year's Day, Memorial Day, July 4, "
+                "Labor Day, Thanksgiving and Christmas (holiday list on the Methodology tab). Gross per working day = "
+                "monthly gross ÷ working days. Puts months with different calendars on the same footing; it is "
+                "directional (month-end accounting entries do not scale with days).")
+    ws["A2"].font = f(9, italic=True, color="FF555555")
+    ws["A2"].alignment = Alignment(wrap_text=True, vertical="top")
+    ws.merge_cells("A2:L2")
+    ws.row_dimensions[2].height = 40
+
+    S0 = 18
+    gr = S0 + 2 + len(order)
+    H0 = gr + 4
+    h1, h2 = H0 + 1, H0 + len(months)
+    gref = lambda col: f"${col}${h1}:${col}${h2}"
+
+    # group snapshot
+    ws["A4"] = "GROUP SNAPSHOT"
+    ws["A4"].font = f(11, bold=True)
+    for j, h in enumerate(["Month", "Working Days", "Combined Gross", "Combined / Day",
+                           f"Rank / Day (of {len(months)})", "Service / Day", "Parts / Day"], 1):
+        x = ws.cell(5, j, h)
+        x.font, x.fill, x.alignment = HDR_FONT, HDR_FILL, Alignment(horizontal="center", wrap_text=True)
+    ws.row_dimensions[5].height = 30
+    snap = [(year, month), (py, pm)] + [(year - k, month) for k in (1, 2)]
+    snap = [k for k in snap if k in months]
+    for i, (y, m) in enumerate(snap):
+        r = 6 + i
+        k = f'MATCH(1,INDEX(({gref("A")}={y})*({gref("B")}={m}),0),0)'
+        ws.cell(r, 1, lab(y, m))
+        for c, col, fmt in ((2, "D", "0"), (3, "H", MON0), (4, "K", MON0), (5, "L", "0"), (6, "I", MON0), (7, "J", MON0)):
+            ws.cell(r, c, f'=INDEX({gref(col)},{k})').number_format = fmt
+        for j in range(1, 8):
+            ws.cell(r, j).font = f(bold=(i == 0))
+            if i == 0:
+                ws.cell(r, j).fill = GOLD
+        ws.cell(r, 2).alignment = ws.cell(r, 5).alignment = CENTER
+    # bridge (snapshot rows 6 = current, 7 = prior month)
+    ws["A11"] = f"{MONTH_FULL[pm-1]} → {MONTH_FULL[month-1]} bridge"
+    ws["A11"].font = f(11, bold=True)
+    br = [(f"{MONTH_FULL[pm-1]} {py} combined gross", "=C7"),
+          (f"Calendar effect (working-day difference × {MONTH_FULL[pm-1]} daily pace)", "=(B6-B7)*D7"),
+          (f"Pace effect ({MONTH_FULL[month-1]} daily pace vs {MONTH_FULL[pm-1]}, × {MONTH_FULL[month-1]} days)", "=(D6-D7)*B6"),
+          (f"{MONTH_FULL[month-1]} {year} combined gross", "=D12+D13+D14")]
+    for i, (t, fx) in enumerate(br):
+        r = 12 + i
+        ws.cell(r, 1, t).font = f(bold=i in (0, 3))
+        ws.merge_cells(start_row=r, start_column=1, end_row=r, end_column=3)
+        x = ws.cell(r, 4, fx)
+        x.number_format, x.font = "$#,##0;-$#,##0", f(bold=i in (0, 3))
+    ws["D15"].border = Border(top=THIN)
+    ws["A16"] = f"{MONTH_FULL[nxm-1]} {nxy} working days"
+    ws.merge_cells("A16:C16")
+    ws["A16"].font = f()
+    ws["D16"] = "=" + wdays(f"DATE({nxy},{nxm},1)")
+    ws["D16"].alignment = Alignment(horizontal="right")
+
+    # stores
+    ws.cell(S0, 1, "STORES — COMBINED (SERVICE + PARTS) GROSS PER WORKING DAY").font = f(11, bold=True)
+    for j, h in enumerate(["Store", f"{lab(year, month)} / Day", f"{lab(py, pm)} / Day", f"vs {MON[pm-1]}",
+                           f"{lab(year-1, month)} / Day", f"vs {lab(year-1, month)}",
+                           f"{mon} Rank / Day (store history)", "Best / Day", "Best Month"], 1):
+        x = ws.cell(S0 + 1, j, h)
+        x.font, x.fill, x.alignment = HDR_FONT, HDR_FILL, Alignment(horizontal="center", wrap_text=True)
+    ws.row_dimensions[S0 + 1].height = 30
+    DA, DB, DC, DI = (f"Data!${c}$2:${c}${n}" for c in "ABCI")
+    pd_ = lambda a, y, m: f"SUMIFS({DI},{DA},{a},{DB},{y},{DC},{m})"
+    for i, s in enumerate(order):
+        r, a = S0 + 2 + i, f"$A{S0 + 2 + i}"
+        ws.cell(r, 1, s)
+        ws.cell(r, 2, "=" + pd_(a, year, month)).number_format = MON0
+        ws.cell(r, 3, "=" + pd_(a, py, pm)).number_format = MON0
+        ws.cell(r, 4, f'=IF(C{r}>0,B{r}/C{r}-1,"")').number_format = PCT
+        ws.cell(r, 5, "=" + pd_(a, year - 1, month)).number_format = MON0
+        ws.cell(r, 6, f'=IF(E{r}>0,B{r}/E{r}-1,"")').number_format = PCT
+        ws.cell(r, 7, f'=1+COUNTIFS({DA},{a},{DI},">"&B{r})')
+        ws.cell(r, 8, f"=SUMPRODUCT(MAX(({DA}={a})*{DI}))").number_format = MON0
+        rowx = f"SUMPRODUCT(({DA}={a})*({DI}=H{r})*(ROW({DA})))"
+        ws.cell(r, 9, f'=INDEX(Data!$D:$D,{rowx})&" "&INDEX(Data!$B:$B,{rowx})')
+        for j in range(1, 10):
+            ws.cell(r, j).font = f()
+            if i % 2:
+                ws.cell(r, j).fill = BAND
+        for j in (4, 6, 7, 9):
+            ws.cell(r, j).alignment = CENTER
+    ws.cell(gr, 1, "GROUP TOTAL")
+    for c, fx, fmt in ((2, "=D6", MON0), (3, "=D7", MON0), (4, f"=B{gr}/C{gr}-1", PCT), (5, "=D8", MON0),
+                       (6, f"=B{gr}/E{gr}-1", PCT), (7, "=E6", "0"), (8, f"=MAX({gref('K')})", MON0)):
+        ws.cell(gr, c, fx).number_format = fmt
+    mk = f"MATCH(H{gr},{gref('K')},0)"
+    ws.cell(gr, 9, f'=INDEX({gref("C")},{mk})&" "&INDEX({gref("A")},{mk})')
+    for j in range(1, 10):
+        ws.cell(gr, j).font, ws.cell(gr, j).border = f(bold=True), Border(top=THIN, bottom=THIN)
+    for j in (4, 6, 7, 9):
+        ws.cell(gr, j).alignment = CENTER
+    for rng_, top in ((f"G{S0 + 2}:G{gr - 1}", f"G{S0 + 2}"), (f"L{h1}:L{h2}", f"L{h1}")):
+        ws.conditional_formatting.add(rng_, FormulaRule(formula=[f"{top}=1"], fill=cf("C6EFCE"),
+                                      font=Font(color="FF006100", bold=True), stopIfTrue=True))
+        ws.conditional_formatting.add(rng_, FormulaRule(formula=[f"{top}<=3"], fill=cf("E2EFDA"),
+                                      font=Font(color="FF375623")))
+    for col in "DF":
+        rg, t = f"{col}{S0 + 2}:{col}{gr}", f"{col}{S0 + 2}"
+        ws.conditional_formatting.add(rg, FormulaRule(formula=[f"AND(ISNUMBER({t}),{t}>0)"], font=Font(color="FF006100")))
+        ws.conditional_formatting.add(rg, FormulaRule(formula=[f"AND(ISNUMBER({t}),{t}<=-0.1)"], fill=cf("FFC7CE"),
+                                      font=Font(color="FF9C0006"), stopIfTrue=True))
+        ws.conditional_formatting.add(rg, FormulaRule(formula=[f"AND(ISNUMBER({t}),{t}<0)"], font=Font(color="FF9C0006")))
+
+    # group, every month, newest first
+    ws.cell(H0 - 1, 1, "GROUP — EVERY MONTH, NEWEST FIRST").font = f(11, bold=True)
+    for j, h in enumerate(["Year", "MonthNum", "Month", "Working Days", "Service", "Parts", "", "Combined",
+                           "Service / Day", "Parts / Day", "Combined / Day", "Rank / Day"], 1):
+        if h:
+            x = ws.cell(H0, j, h)
+            x.font, x.fill, x.alignment = HDR_FONT, HDR_FILL, Alignment(horizontal="center", wrap_text=True)
+    for i, (y, m) in enumerate(months):
+        r = h1 + i
+        ws.cell(r, 1, y)
+        ws.cell(r, 2, m)
+        ws.cell(r, 3, f'=TEXT(DATE(A{r},B{r},1),"mmm")')
+        ws.cell(r, 4, "=" + wdays(f"DATE(A{r},B{r},1)"))
+        ws.cell(r, 5, f"=SUMIFS(Data!$E$2:$E${n},{DB},A{r},{DC},B{r})").number_format = MON0
+        ws.cell(r, 6, f"=SUMIFS(Data!$F$2:$F${n},{DB},A{r},{DC},B{r})").number_format = MON0
+        ws.cell(r, 8, f"=E{r}+F{r}").number_format = MON0
+        for c, num_, in ((9, "E"), (10, "F"), (11, "H")):
+            ws.cell(r, c, f"={num_}{r}/D{r}").number_format = MON0
+        ws.cell(r, 12, f"=RANK(K{r},{gref('K')})")
+        for j in range(1, 13):
+            ws.cell(r, j).font = f(bold=(i == 0))
+            if i == 0:
+                ws.cell(r, j).fill = GOLD
+            elif i % 2:
+                ws.cell(r, j).fill = BAND
+        for j in (1, 2, 3, 4, 12):
+            ws.cell(r, j).alignment = CENTER
+    for col, w in zip("ABCDEFGHIJKL", (30, 13, 13, 11, 13, 13, 24, 13, 13, 13, 13, 11)):
+        ws.column_dimensions[col].width = w
+    # no freeze panes: the tab has three tables with different headers (Noah, Dec 2026)
+
+    # Data helper columns (working days and total per working day, read by the store ranks)
+    for col, h in (("H", "Working Days"), ("I", "Total / Day")):
+        x = d[f"{col}1"]
+        x.value, x.font, x.fill = h, HDR_FONT, HDR_FILL
+    for r in range(2, n + 1):
+        d[f"H{r}"] = f"=SUMIFS({T}$D${h1}:$D${h2},{T}$A${h1}:$A${h2},B{r},{T}$B${h1}:$B${h2},C{r})"
+        d[f"I{r}"] = f"=IF(H{r}>0,ROUND(G{r}/H{r},2),0)"
+        d[f"H{r}"].font = d[f"I{r}"].font = f()
+        d[f"I{r}"].number_format = MONEY
+    d.column_dimensions["H"].width = d.column_dimensions["I"].width = 13
+    d.auto_filter.ref = f"A1:I{n}"
 
 
 # ----------------------------------------------------------------------------- pdf
@@ -614,6 +852,7 @@ def main():
         print(out.stdout.strip() or out.stderr.strip())
     json.dump({"group": {k: {"val": v["val"], "rank": v["rank"]} for k, v in group.items()},
                "records": records_by_cat(res, order), "restatements": [list(map(str, c)) for c in changes],
+               "per_day": per_day_summary(rows, a.year, a.month),
                "notes": notes}, open(os.path.join(a.outdir, stem + "_summary.json"), "w"), indent=1)
     print(xlsx, pdf, sep="\n")
 

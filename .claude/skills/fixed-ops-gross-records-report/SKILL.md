@@ -59,9 +59,10 @@ Then render the PDF pages (`pdftoppm -r 80 -png`) and look at them before sendin
 
 ## Layout (matches the approved template; the script encodes it)
 
-**Workbook**, 4 tabs, all live formulas against `Data`:
+**Workbook**, 5 tabs, all live formulas against `Data`:
 - `<Month> <Year> vs Records`: Store, then Service / Parts / Service + Parts blocks of Month $, Rank (COUNTIFS strictly-greater + 1), Record $ (SUMPRODUCT(MAX)). Sorted by the month's combined gross, with a GROUP TOTAL row. Navy `1B2A41` headers. Record cells are green `C6EFCE`/`006100` bold; this highlight is static, a snapshot at pull. Freeze `B5`.
-- `Data`: Store, Year, MonthNum, Month, Service, Parts, Total `=ROUND(E+F,2)`. Prior history in its original order, with the new month appended at the bottom. Pre-opening $0 months stay; they never rank above a real month.
+- `Per Working Day` (2nd tab, added Dec 2026 at Noah's request): group snapshot (this month, prior month, same month the last two years: working days, combined gross, combined / day with rank of all months, Service / Parts per day), prior-to-current month bridge (calendar effect = day difference x prior daily pace; pace effect = daily pace change x this month's days), next month's working days, a store table (combined / day this month, prior month, same month last year, % changes with green / red CF, rank within the store's own history, best / day and its month), and the group's every-month table newest first. **Working day = Monday-Saturday, each a full day** (Noah confirmed Saturday is a full day), minus New Year's, Memorial Day, July 4, Labor Day, Thanksgiving, Christmas. Formulas use `NETWORKDAYS.INTL(...,"0000001",holidays)`; the holiday list sits at the bottom of Methodology (Noah didn't want it on the tab). No freeze panes on this tab (three tables, different headers). Data gets helper columns H `Working Days` and I `Total / Day`. `_summary.json` has a `per_day` block with the same figures for the email.
+- `Data`: Store, Year, MonthNum, Month, Service, Parts, Total `=ROUND(E+F,2)`, plus the H:I helper columns above. Prior history in its original order, with the new month appended at the bottom. Pre-opening $0 months stay; they never rank above a real month.
 - `All-Time Records`: record $ and the month it was set (CHOOSE/SUMPRODUCT) per category, banded `F2F2F2`.
 - `Methodology`: source, measure convention, window, partial-month exclusion, restatement note, rank rule, CDK and store-opening notes.
 - **Conditional formatting (live):** Rank columns (C, F, I) and the Data tab's Service / Parts / Total shade each store's all-time #1 month green `C6EFCE/006100` bold and its #2–#3 months light green `E2EFDA/375623` (Data uses a per-store COUNTIFS rank). Data has an autofilter and frozen header, so filtering one store shows its best months. Because it's live, a restatement re-colors without a rebuild; the static record fill on the month sheet stays as the pull-date snapshot.
@@ -75,12 +76,18 @@ Store names in the PDF tables are `store.title()` (e.g. "Lr Reno Lrr-31"), as in
 
 ## Step 3: Recognition email
 
+Use the `per_day` block of `_summary.json` for the "Measuring Every Day" section (November 2026 email is the reference): working days vs the prior month, group gross per working day and whether it's the best pace for that calendar month, the same-month-last-year per-day change, an honest line when the daily pace slipped (per-day is perspective, never an excuse), and what a working day is worth at the prior month's pace times next month's working days. Credit stores whose per-day rank is #1 ("Best Daily Pace on Record"), with #2/#3 in a sentence.
+
+The front-end paragraph (Nov 2026 on): right after the group results, tie Fixed Ops to group profit with Service + Parts net vs total group net for the month from the P&L app (`Dept` in Service/Parts vs all depts, `Line Desc`='Net Profit Or Loss', sign flipped, set `Division=,Month=`). Say it in dollars ("$4.0 million of the group's $4.1 million"), not a precise %; the share swings with where front-end income is booked. The total is the sum of department nets, so check it against the month's Net Profit Ranker before sending.
+
+
 After the report, draft the group recognition email in the format of `references/email_format.md`. Use full brand/city names: Land Rover Reno, Kia Las Vegas, Kia St. George, Chevy Las Vegas, CDJR Post Falls. Rules:
 - The opening line states where the month landed in Findlay history. Be accurate: a #7 month is not "record-setting". Lead with the strongest true framing, such as best September ever or up X% on last year.
 - Record sections are one bulleted list per department (Combined, Service, Parts), plus a Clean Sweep callout when a store set all three. A store is listed in every section it earned, so each department gets individual credit. Never summarize record-setters in a paragraph. The full rules are in `references/email_format.md`.
 - The outstanding-performances bullets cover every #2 and #3, matching the report's near-records notes.
 - Don't call the prior month soft, down or weak. A month-over-month dip from a record-level month is not a soft month (Sep 2026 was the best September ever, yet $518K below August). Frame momentum by where this month ranks, not by knocking last month.
 - Close with the next month's name.
+- When asked, create the draft in Outlook (Microsoft 365 connector) to the same To/CC list as last month's records email (search Sent Items for "Fixed Ops Gross Profit Records"), attach the PDF and workbook, and append `reference/email_signature.html`. Never send it.
 - Deliver it as ready-to-send text. Never send it.
 
 ## Data notes
