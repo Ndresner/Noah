@@ -13,7 +13,16 @@ As a group, here's where we finished:
 * Parts Gross: $<exact> – #<rank> all-time month
 * Combined Service & Parts Gross: $<exact> – #<rank> all-time month
 
-<One sentence on what the group result means (trend, consistency).>
+<One sentence on what the group result means (trend, consistency) / YTD vs last year.>
+<Front-end paragraph: front-end grosses under pressure; Service and Parts generated $X of the group's $Y net profit this month; every RO, recommendation and parts sale counts.>
+Measuring Every Day
+<Working days this month vs last; per-day explained in one line.>
+
+* <Month> averaged $<per day> in combined gross per working day, <best/Nth-best <Month> pace on record>.
+* <Change vs same month last year per day, noting equal or different day counts.>
+* <Honest line if the daily pace slipped vs the prior month.>
+
+<What a working day is worth at the prior month's pace; next month's working days.>
 Clean Sweep – Records in Service, Parts, and Combined
 Congratulations to the following store(s) for setting new all-time records in Service, Parts, and Combined gross in the same month:
 
@@ -34,6 +43,13 @@ Congratulations to the following Parts department(s) for achieving the highest P
 
 * <Store>
 
+Best Daily Pace on Record
+On a per working day basis, these stores posted their strongest month ever:
+
+* <Store>
+
+<#2/#3 per-day stores in one sentence.>
+
 Outstanding Performances Across the Group
 Several stores posted historically strong months, narrowly missing new records:
 
@@ -51,4 +67,4 @@ Record sections are **one list per department**, so each department gets credit 
 - Clean Sweep appears only when a store set all three records. Those stores are still listed in the three lists below it.
 - Order stores in each list by the month's combined gross, the same order as the report.
 - Notes in parentheses stay short and factual (repeat records, milestones like a first $2M month). Check every milestone against the Data tab.
-- Leave out any section nobody qualifies for. Match singular or plural (store/stores, department/departments) to the count.
+- Leave out any section nobody qualifies for. If no store finished #2/#3, drop Outstanding Performances; a one-sentence count of stores with their best <Month> ever is fine, but don't list them all (Noah, Nov 2026). Match singular or plural (store/stores, department/departments) to the count.
