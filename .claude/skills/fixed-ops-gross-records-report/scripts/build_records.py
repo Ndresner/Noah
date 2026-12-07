@@ -493,7 +493,7 @@ def write_per_day(wb, rows, order, year, month):
                 "directional (month-end accounting entries do not scale with days).")
     ws["A2"].font = f(9, italic=True, color="FF555555")
     ws["A2"].alignment = Alignment(wrap_text=True, vertical="top")
-    ws.merge_cells("A2:L2")
+    ws.merge_cells("A2:K2")
     ws.row_dimensions[2].height = 40
 
     S0 = 18
@@ -516,7 +516,7 @@ def write_per_day(wb, rows, order, year, month):
         r = 6 + i
         k = f'MATCH(1,INDEX(({gref("A")}={y})*({gref("B")}={m}),0),0)'
         ws.cell(r, 1, lab(y, m))
-        for c, col, fmt in ((2, "D", "0"), (3, "H", MON0), (4, "K", MON0), (5, "L", "0"), (6, "I", MON0), (7, "J", MON0)):
+        for c, col, fmt in ((2, "D", "0"), (3, "G", MON0), (4, "J", MON0), (5, "K", "0"), (6, "H", MON0), (7, "I", MON0)):
             ws.cell(r, c, f'=INDEX({gref(col)},{k})').number_format = fmt
         for j in range(1, 8):
             ws.cell(r, j).font = f(bold=(i == 0))
@@ -544,10 +544,10 @@ def write_per_day(wb, rows, order, year, month):
     ws["D16"].alignment = Alignment(horizontal="right")
 
     # stores
-    ws.cell(S0, 1, "STORES — COMBINED (SERVICE + PARTS) GROSS PER WORKING DAY").font = f(11, bold=True)
+    ws.cell(S0, 1, "STORES — COMBINED (SERVICE + PARTS) GROSS PER WORKING DAY  (rank = within each store's own history)").font = f(11, bold=True)
     for j, h in enumerate(["Store", f"{lab(year, month)} / Day", f"{lab(py, pm)} / Day", f"vs {MON[pm-1]}",
                            f"{lab(year-1, month)} / Day", f"vs {lab(year-1, month)}",
-                           f"{mon} Rank / Day (store history)", "Best / Day", "Best Month"], 1):
+                           f"{mon} Rank / Day", "Best / Day", "Best Month"], 1):
         x = ws.cell(S0 + 1, j, h)
         x.font, x.fill, x.alignment = HDR_FONT, HDR_FILL, Alignment(horizontal="center", wrap_text=True)
     ws.row_dimensions[S0 + 1].height = 30
@@ -573,15 +573,15 @@ def write_per_day(wb, rows, order, year, month):
             ws.cell(r, j).alignment = CENTER
     ws.cell(gr, 1, "GROUP TOTAL")
     for c, fx, fmt in ((2, "=D6", MON0), (3, "=D7", MON0), (4, f"=B{gr}/C{gr}-1", PCT), (5, "=D8", MON0),
-                       (6, f"=B{gr}/E{gr}-1", PCT), (7, "=E6", "0"), (8, f"=MAX({gref('K')})", MON0)):
+                       (6, f"=B{gr}/E{gr}-1", PCT), (7, "=E6", "0"), (8, f"=MAX({gref('J')})", MON0)):
         ws.cell(gr, c, fx).number_format = fmt
-    mk = f"MATCH(H{gr},{gref('K')},0)"
+    mk = f"MATCH(H{gr},{gref('J')},0)"
     ws.cell(gr, 9, f'=INDEX({gref("C")},{mk})&" "&INDEX({gref("A")},{mk})')
     for j in range(1, 10):
         ws.cell(gr, j).font, ws.cell(gr, j).border = f(bold=True), Border(top=THIN, bottom=THIN)
     for j in (4, 6, 7, 9):
         ws.cell(gr, j).alignment = CENTER
-    for rng_, top in ((f"G{S0 + 2}:G{gr - 1}", f"G{S0 + 2}"), (f"L{h1}:L{h2}", f"L{h1}")):
+    for rng_, top in ((f"G{S0 + 2}:G{gr - 1}", f"G{S0 + 2}"), (f"K{h1}:K{h2}", f"K{h1}")):
         ws.conditional_formatting.add(rng_, FormulaRule(formula=[f"{top}=1"], fill=cf("C6EFCE"),
                                       font=Font(color="FF006100", bold=True), stopIfTrue=True))
         ws.conditional_formatting.add(rng_, FormulaRule(formula=[f"{top}<=3"], fill=cf("E2EFDA"),
@@ -595,11 +595,10 @@ def write_per_day(wb, rows, order, year, month):
 
     # group, every month, newest first
     ws.cell(H0 - 1, 1, "GROUP — EVERY MONTH, NEWEST FIRST").font = f(11, bold=True)
-    for j, h in enumerate(["Year", "MonthNum", "Month", "Working Days", "Service", "Parts", "", "Combined",
+    for j, h in enumerate(["Year", "MonthNum", "Month", "Working Days", "Service", "Parts", "Combined",
                            "Service / Day", "Parts / Day", "Combined / Day", "Rank / Day"], 1):
-        if h:
-            x = ws.cell(H0, j, h)
-            x.font, x.fill, x.alignment = HDR_FONT, HDR_FILL, Alignment(horizontal="center", wrap_text=True)
+        x = ws.cell(H0, j, h)
+        x.font, x.fill, x.alignment = HDR_FONT, HDR_FILL, Alignment(horizontal="center", wrap_text=True)
     for i, (y, m) in enumerate(months):
         r = h1 + i
         ws.cell(r, 1, y)
@@ -608,19 +607,19 @@ def write_per_day(wb, rows, order, year, month):
         ws.cell(r, 4, "=" + wdays(f"DATE(A{r},B{r},1)"))
         ws.cell(r, 5, f"=SUMIFS(Data!$E$2:$E${n},{DB},A{r},{DC},B{r})").number_format = MON0
         ws.cell(r, 6, f"=SUMIFS(Data!$F$2:$F${n},{DB},A{r},{DC},B{r})").number_format = MON0
-        ws.cell(r, 8, f"=E{r}+F{r}").number_format = MON0
-        for c, num_, in ((9, "E"), (10, "F"), (11, "H")):
+        ws.cell(r, 7, f"=E{r}+F{r}").number_format = MON0
+        for c, num_, in ((8, "E"), (9, "F"), (10, "G")):
             ws.cell(r, c, f"={num_}{r}/D{r}").number_format = MON0
-        ws.cell(r, 12, f"=RANK(K{r},{gref('K')})")
-        for j in range(1, 13):
+        ws.cell(r, 11, f"=RANK(J{r},{gref('J')})")
+        for j in range(1, 12):
             ws.cell(r, j).font = f(bold=(i == 0))
             if i == 0:
                 ws.cell(r, j).fill = GOLD
             elif i % 2:
                 ws.cell(r, j).fill = BAND
-        for j in (1, 2, 3, 4, 12):
+        for j in (1, 2, 3, 4, 11):
             ws.cell(r, j).alignment = CENTER
-    for col, w in zip("ABCDEFGHIJKL", (30, 13, 13, 11, 13, 13, 24, 13, 13, 13, 13, 11)):
+    for col, w in zip("ABCDEFGHIJK", (30, 13, 13, 11, 13, 13, 13, 13, 13, 13, 11)):
         ws.column_dimensions[col].width = w
     # no freeze panes: the tab has three tables with different headers (Noah, Dec 2026)
 
