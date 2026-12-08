@@ -66,10 +66,9 @@ Findlay Audi stores: Audi Henderson (NV), Audi Reno Tahoe (NV).
 
 ## Lamborghini
 - The Lamborghini document received (Dealer Operating Standards, effective Apr 1, 2023) covers staffing, facilities, capital and IT. It has **no warranty labor rate or parts reimbursement section**.
-- We still need Lamborghini's warranty policy manual or the dealer agreement's warranty addendum.
+- The Lamborghini warranty manual came in Dec 8, 2026: see `Lamborghini_Warranty_Policy_2024_summary.md`.
 - History: Lamborghini Las Vegas parts-at-retail audit with DealerUplift (Dec 2025), outcome unknown.
 
 ## Open items
 - **Audi area team:** how statutory (NV) labor and parts filings are submitted and enabled in AWO, and whether a statutory filing replaces the 25-RO method.
 - **Audi Reno:** current labor and parts effective dates.
-- **Lamborghini:** warranty policy manual.
