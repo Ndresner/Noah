@@ -240,7 +240,7 @@ for i, t in enumerate([
  "Nevada's statute sets a floor (retail rate and retail parts markup) but no method; enforcement is a district-court action for treble damages and fees (NRS 482.36423). Counsel before approaching Honda.",
  "Honda 6.15 eligibility: iExam 12-month warranty mechanical labor GP% must be 80% or lower, and no 6.15 adjustment in the prior 12 months - not checked here.",
  "Honda 6.15 excludes labor lines without parts, so alignments, rotor resurfacing and diagnosis-only lines drop out.",
- "Qlik sale amounts are net of discounts. Advertised service specials can't be identified; the 'drop specials' sensitivity approximates them.",
+ "Qlik sale amounts are before discounts (Qlik has no discount data), so rates run high. Advertised service specials can't be identified; the 'drop specials' sensitivity approximates them.",
  "CE (express) counts as customer pay at both stores; employee ROs (CXC / CEMP) are excluded at both stores.",
 ]):
     ws.cell(row=r2 + 1 + i, column=1, value="- " + t).font = BF

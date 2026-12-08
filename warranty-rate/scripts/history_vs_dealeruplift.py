@@ -172,7 +172,7 @@ for i, (t, b) in enumerate([
  ("NV, AZ, ID: repair + diagnosis + batteries; alignments only on ROs with another repair; brake pads/rotors, maintenance and tires excluded. WA: same, batteries excluded. UT (13-14-204): repair + diagnosis only; alignments, brakes, non-EV batteries excluded; ROs with aftermarket repair parts excluded.", False),
  ("Rates: labor = labor sales / sold hours; parts markup = parts sale / parts cost - 1, both on qualifying lines, per window of 100 sequential qualifying ROs (lesser of 100 or 90 days).", False),
  ("Limits", True),
- ("Qlik sales are net of discounts; DealerUplift notes discount losses in some results. Promotional ROs can't be identified. Description-based classification will differ from a line-by-line manual review.", False),
+ ("Qlik sales are BEFORE discounts (Qlik has no discount data), so these ELRs run high versus DealerUplift's post-discount rates. Promotional ROs can't be identified. Description-based classification will differ from a line-by-line manual review.", False),
  ("DealerUplift's exact sample windows are not known (only results dates), so 'best window' is the fairest comparison; median/latest show how much depends on window choice.", False),
  ("Approved figures come from the Armatus account status file (latest approved rate per store, which may postdate the cycle shown).", False),
  ("Parts cycles compare markup percentages; DealerUplift parts results may use a different line set (e.g., all customer-pay parts on qualifying ROs).", False),

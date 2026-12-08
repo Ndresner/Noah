@@ -18,7 +18,7 @@ Status as of Nov 25, 2026: method built and tested for Toyota Flagstaff (AZ) and
 ## Data rules
 - Source: Qlik Closed Repair Orders (`c3efc739-…`), line grain `RO_Detail`, filtered by `Division` and `RO_Header.openeddate`. Aftermarket parts: Closed Parts Tickets (`d3d25914-…`), `Parts_Detail.source = 200`.
 - Pull pattern: select `Division` + an `RO_Header.openeddate` match range (`>=M/D/YYYY<=M/D/YYYY`) with `qlik_select_values`, then one `qlik_create_data_object` with a `Concat(Aggr(...), %RO_Detail)` measure per pay type (see `scripts/qlik_line_pull_expr.py` for the row layout). 60-day chunks; results are saved to file by the MCP client – copy to the scratchpad and parse with `parse_qlik_concat.py`. Clear selections afterward.
-- Qlik sale amounts are already net of discounts (no separate discount lines). Advertised/manufacturer specials can't be identified until the CDK discount feed lands.
+- **Qlik sale amounts are NOT net of discounts** (corrected Dec 8, 2026 from the Honda Henderson/North packages: Qlik labor matched DealerUplift's pre-discount sale on all 266 lines; no discount field or line exists in Closed ROs). Shadow ELRs are pre-discount and run high – $9–16/hr on those two windows. Discount amounts and advertised/manufacturer specials need the CDK discount feed or the RO accounting copies. See `swat/README.md`.
 - Hours = `RO_Detail.soldhours` (billed to customer).
 - On-brand vehicles only (`RO_Header.make` = the franchise make) – submissions count only the manufacturer's own line-make.
 - Lines with ≥15 sold hours at under $30/hr are dropped as clerical errors (e.g. Chrysler Post Falls RO 198882: alignment booked at 150.0 hours).

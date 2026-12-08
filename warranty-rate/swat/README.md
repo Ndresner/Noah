@@ -64,3 +64,32 @@ Built on the Qlik line pull and `scripts/history_vs_dealeruplift.py` (which alre
 9. Matrix engine (Cost+ and List+ tiers, excluded buckets, "not hitting matrix" tag) – reuse `.claude/skills/parts-matrix-audit/` logic.
 10. Labor grid engine (rate by sold-hour band) for what-ifs.
 11. Uplift shown for warranty and customer pay, and net of any vendor fee; door-rate and WLR panels side by side; advisor before/after.
+
+## Honda Henderson (R5) and Honda North (R6) – final statutory labor packages (received Dec 8, 2026)
+Aggregate review only; the workbooks (customer names, VINs, RO lines) stay out of the repo. Same six sheets as above; the Audit grid adds Advisor, VIN, Quantity, Core Related and the parts-extension columns.
+
+| | Henderson | North |
+|---|---|---|
+| Sample | 100 ROs / 136 lines, 15 days (Jul 13–27, 2026) | 100 ROs / 130 lines, 21 days (Aug 25 – Sep 14, 2026) |
+| Hours | 294.0 | 307.0 |
+| ELR pre / post discount | $220.21 / **$210.89** | $214.43 / **$198.62** |
+| Discounts | −$2,741 on 69 of 136 lines | −$4,854 on 85 of 130 lines |
+| Warranty rate / door rate | $185.83 / $211.87 | $179.22 / $211.87 |
+| Monthly uplift shown | $21,802 | $19,652 |
+| Pay types | C 127, CE 8, CXC 1 | C 130 |
+| Largest categories (hours) | Misc repair 82%, hose 9%, alignment 4%, battery 3%, diagnosis 2% | Diagnosis 41%, misc repair 40%, fluid/filter "part of repair" 10%, alignment 4%, battery 2% |
+| Low-rate categories kept | Battery $133, alignment $123, diagnosis $131 (post) | Battery $116, alignment $126 (post) |
+| Qualified Parts tab | 205 lines on 99 ROs, cost-weighted markup 83.2% | 244 lines on 95 ROs, 73.7% |
+
+The submitted rate is the **post-discount** ELR. Each line carries a short Audit Comment naming the repair (e.g., "window regulator", "diag purge valve") – that is the justification the OEM sees.
+
+### Compared with our Qlik line data (same RO windows)
+- **All 266 lines matched** our `RO_Detail` lines on RO + hours. Our labor dollars equal DealerUplift's **pre-discount** sale (Henderson $220.20 vs $220.21; North $214.25 vs $214.43).
+- **Qlik does not carry discounts.** Checked Dec 8: `RO_Header.laborsalecustomerpay` = sum of detail `laborsale`, and header labor + parts = `totalsalecustomerpay`, on ROs DealerUplift shows discounted. No misc/discount lines. The discounts live only on the CDK RO / accounting copy. Every shadow ELR in `shadow/shadow_runs.csv` is therefore pre-discount; on these two windows the gap was −$9.32 and −$15.81/hr (4–7%).
+- **Window is not every repair RO.** Inside each window our data has ~1,100–1,200 CP ROs. Excluding maintenance-only, non-Honda and ESC/policy/employee-type ROs, there were still ~80 ROs per store with repair op codes and parts that DealerUplift did not use (Henderson ELR $186 on those vs $221 kept; North $196 vs $212). Mostly A/C evacuate-and-recharge, water pump/thermostat (timing-belt service), some batteries and check-engine diagnosis. These are judgment calls our classifier counts as repairs.
+- DealerUplift kept one employee-type (CXC) line at Henderson; our config excludes employee ROs.
+
+### What this means for an in-house submission
+1. Discount data is the gating item: without the CDK discount amounts, an in-house package overstates the rate and won't reconcile to the RO copies the OEM can request.
+2. The rest of the package is reproducible from Qlik: RO/line selection, hours, pre-discount sale, categories, tiers, leave-one-out impact, parts markup on the same ROs.
+3. Exclusion rules need to be written down per OEM/state (A/C recharge, timing-belt-service water pumps, battery and alignment treatment) – that is where the vendor's rate comes from, along with window choice.

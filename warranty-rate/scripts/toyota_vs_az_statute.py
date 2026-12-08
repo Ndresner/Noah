@@ -247,7 +247,7 @@ for j, (name, _) in enumerate(SCEN):
 rr = rr + 3 + len(SCEN)
 ws.cell(row=rr, column=1, value="Read this first").font = BB
 for i, t in enumerate([
- "Qlik sale amounts are already net of discounts (per Noah), so discounts are reflected in both methods; Toyota's proportional-discount step can't be reproduced line by line.",
+ "Qlik sale amounts are before discounts (Qlik has no discount data), so both methods run high; Toyota's proportional-discount step can't be reproduced line by line.",
  "Arizona excludes 'manufacturer or distributor special events, specials or promotional discounts' entirely. Qlik can't tell a promo from an advisor rate change, so the last sensitivity drops any RO with a repair line under 90% of the $190 door rate.",
  "'Warranty-like' is not defined in the statute. Base case counts alignments only on ROs with another warranty-like repair and leaves out brake pads/rotors (wear items, not covered by Toyota warranty). Counsel should confirm.",
  "Current-rate figures are proxies from warranty lines in Qlik (what Toyota actually paid per hour and on parts), not the approved rate letter.",
