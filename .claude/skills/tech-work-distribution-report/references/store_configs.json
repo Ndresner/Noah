@@ -49,5 +49,61 @@
     },
     "high_cost_min": null,
     "note": "Original run (Aug-Oct 2026) had no cost layer and no Warranty category (warranty lines were classed by op code). Re-runs should add both."
+  },
+  "HYUNDAI PRESCOTT": {
+    "store": "Hyundai Prescott",
+    "confirmed": "proposed Dec 9, 2026 (CP labor profitability & pricing review, Jun-Nov 2026; not yet reviewed by SM Cori King)",
+    "warranty_labor_types": ["WH", "WPDIH", "WSL", "WFUEL"],
+    "labor_type_roles": {
+      "retail_cp": ["CPH", "CPNT"],
+      "factory_paid_maintenance": ["CCCE"],
+      "service_contract": ["CEX"],
+      "employee": ["CEMP"],
+      "internal": ["IUO", "IUCH", "IUC", "ISPH", "INEW", "IWEOH", "IUP", "INP", "IPP", "ISS"],
+      "note": "CCCE = Hyundai Complimentary Care, posted as pay type C but factory-paid (~$101/hr ELR); report it separately from retail CP. ISPH posts below cost."
+    },
+    "categories": [
+      {"name": "Maint pkg / oil", "easy": true, "ops": ["SCHED1", "SCHED2", "SCHED3", "SCHED4", "INTER", "LOF", "LOFS", "H55"]},
+      {"name": "Alignments", "easy": true, "ops": ["4WA"]},
+      {"name": "Brakes", "easy": true, "ops": ["BRR", "BFRT", "ROTOR"]},
+      {"name": "Fluid / BG services", "easy": true, "ops": ["BF", "TF", "CF", "BGGDI", "BGEVAP", "RD", "TC"]},
+      {"name": "Tires / balance / rotation", "easy": false, "ops": ["MB1", "MB2", "MB3", "MB4", "BAL", "FLAT", "ROT"]},
+      {"name": "Quick add-on", "easy": false, "ops": ["CAB", "AF", "WIPERS", "BULB", "BAT", "ADD", "MOA", "15652809"]},
+      {"name": "Light repair", "easy": false, "ops": ["PLUGS", "DB", "DB2", "EVAC", "AC", "KEY"]},
+      {"name": "Diagnostic / repair", "easy": false, "ops": ["MISC", "DIAG", "DC", "VINSP-27"], "rule": "or IsNum(op)"},
+      {"name": "Warranty", "easy": false, "ops": [], "rule": "labor type in warranty_labor_types"},
+      {"name": "All other", "easy": false, "ops": [], "rule": "everything else"}
+    ],
+    "menu_pricing_Jun_Nov_2026": {
+      "_note": "Most common CP labor price / flag hrs per line, Jun-Nov 2026 (current, before any repricing). Inferred posted repair rate $202/hr - confirm with store.",
+      "4WA": [139.95, 1.2],
+      "BRR": [199.95, 2.0],
+      "BFRT": [199.95, 2.0],
+      "MB4": [99.95, 1.5],
+      "MB1": [25.0, 0.4],
+      "BAL": [89.95, 1.0],
+      "ROT": [19.95, 0.4],
+      "FLAT": [25.0, 0.3],
+      "BF": [108.03, 1.0],
+      "SCHED1": [42.91, 0.6],
+      "LOF": [39.95, 0.3],
+      "CAB": [39.95, 0.3],
+      "AF": [14.95, 0.1],
+      "BGGDI": [165.95, 1.0],
+      "TF": [146.72, 0.8],
+      "CF": [184.95, 1.0],
+      "BAT": [59.95, 0.5],
+      "CCCE SCHED1": [42.91, 0.6],
+      "CCCE SCHED2": [217.5, 2.0],
+      "CCCE INTER": [536.5, 4.2],
+      "CCCE SCHED3": [797.5, 6.0]
+    },
+    "groups": {
+      "Line": ["3133", "3105", "3125", "3113"],
+      "Express / quick service": ["3119", "3143", "3142", "3135"],
+      "Team leader / foreman": ["3062"]
+    },
+    "groups_note": "From the Oct 25 - Nov 8, 2026 proficiency roster positions. 3135 last RO Oct 20, 2026. 3062 (shop foreman) flags ~47% internal/used recon.",
+    "high_cost_min": 45
   }
 }
