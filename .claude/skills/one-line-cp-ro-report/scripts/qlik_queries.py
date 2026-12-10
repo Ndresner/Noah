@@ -63,8 +63,10 @@ def build(a):
     CPall = f"{B},PayType.PayType={{'C'}}{XC}"
     OIL, REP, MNT = q(a.oil), q(a.repair), q(a.maint)
     WS, WSC, WSM, PDI = q(a.ws), q(a.wsc), q(a.wsm), q(a.pdi)
-    # Warranty visit = any W-pay line (PDI excluded) plus any --wsc type that is a C pay type (e.g. Honda Care).
-    WLT = "RO_Detail.labortype=P({1<PayType.PayType={'W'}>} RO_Detail.labortype)" + (f"+{{{WSC}}}" if WSC else '') + (f"-{{{PDI}}}" if PDI else '')
+    # Warranty visit = any W-pay line (PDI excluded) plus any --wsc / --wsm type that is a C pay type
+    # (e.g. Honda Care, Toyota ToyotaCare CPTC, prepaid maintenance). W-pay --wsm types are already in the W set.
+    WX = ','.join(x for x in (WSC, WSM) if x)
+    WLT = "RO_Detail.labortype=P({1<PayType.PayType={'W'}>} RO_Detail.labortype)" + (f"+{{{WX}}}" if WX else '') + (f"-{{{PDI}}}" if PDI else '')
     WALL = f"{B},{WLT}"
     hasCP = f'RO_Detail.ronumber=P({{<{CP}>}} RO_Detail.ronumber)'
     flag = {'field': (f"=Aggr(If(Count({{<{CP}>}} %RO_Detail)=1,'1 One line',If(Count({{<{CP}>}} %RO_Detail)>1,'2 Multi-line')),RO_Detail.ronumber)"),
