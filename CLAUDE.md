@@ -128,6 +128,9 @@ Terms of 11 signed parts counter pay plans (top 10 parts-gross stores; Chevrolet
 **Warranty Labor Rate / Parts Markup – in-house submissions** (project, in progress)
 Project lives in `warranty-rate/`. Read `warranty-rate/README.md` first: goal (replace the DealerUplift/Armatus vendor), state statutes (`statutes/`), OEM procedure summaries (`oem_policies/`), per-store labor types (`config/store_labor_types.json`), build scripts and findings. Workbooks, CSVs and Qlik JSON contain customer/RO detail — scratchpad only, never commit.
 
+**Findlay Cadillac Warranty Labor Rate Resubmission Tracker** (Dec 2026 - Feb 10, 2027 Armatus re-pull)
+Script `warranty-rate/scripts/cadillac_elr_tracker.py` + `warranty-rate/config/cadillac_elr_tracker.json`; read the Cadillac section of `warranty-rate/README.md` first. Tracks the Nov 20 SWAT plan (battery 0.6 hr / $171, TPMS sensor line at $285, hold $285 door rate, no end-of-ticket discounts) on closed ROs since 12/1/2026, with exceptions by advisor. Qlik labor sale is pre-discount - the scorecard estimates post-discount. Workbook names advisors - never commit it.
+
 **Other builds on file:** SWE (Service Website Effectiveness) Analysis, Used Tire Disposal Cost Analysis, Used Oil Reimbursement Comparison, Voice AI Deployment Tracker, Opcode Legend Reformatter, Pay Plan Calculator, Work Type Mix Report, Honda Henderson/Honda North Productivity Reports, BOB Stats Summary formatting.
 
 ## Full narrative reference
