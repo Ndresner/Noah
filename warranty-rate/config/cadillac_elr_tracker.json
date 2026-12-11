@@ -1,0 +1,165 @@
+{
+  "_note": "Findlay Cadillac (NV) warranty labor rate resubmission tracker. Targets from the Armatus/DealerUplift SWAT recap (Marshall Fallon, Nov 20, 2026) and Bryan Austin's 11/30/2026 confirmation. Op-code classes are Noah's 'classify the appropriate opcodes as repair' action item - DRAFT until Noah/Bryan confirm (Dec 11, 2026).",
+  "division": "CADILLAC",
+  "on_brand_make": null,
+  "qualifying_labor_types": [
+    "CP",
+    "CEMP"
+  ],
+  "excluded_labor_types": {
+    "CPEXT": "service contract - GM SPPM excludes service-contract repairs from warranty-like ROs; tracked for info only"
+  },
+  "door_rate": 285.0,
+  "current_wlr": 213.38,
+  "swat_best_post_discount_elr": 205.83,
+  "swat_best_window": [
+    "2026-08-06",
+    "2026-09-30"
+  ],
+  "measurement_start": "2026-12-01",
+  "armatus_data_pull": "2027-02-10",
+  "battery_standard": {
+    "hours": 0.6,
+    "sale": 171.0
+  },
+  "annual_warranty_hours_est": 19594,
+  "annual_warranty_hours_source": "Qlik Closed ROs, Division CADILLAC, labor type W, opened 9/1-12/10/2026: 5,421.85 sold hrs x 365/101 days. Estimate - replace with the hours Armatus uses when they send it.",
+  "categories": {
+    "MAINT": {
+      "qualifying": false,
+      "opcodes": [
+        "LOF",
+        "LOFE",
+        "SYN",
+        "PLOFS",
+        "MA11",
+        "ROT",
+        "ROTE",
+        "ROTATE",
+        "5",
+        "22A",
+        "CF",
+        "ACF",
+        "117",
+        "AF",
+        "WIPER",
+        "WIPERS",
+        "RWIPER",
+        "FRIGI",
+        "BGFRIGI",
+        "BGBF",
+        "BGFS",
+        "BGTS",
+        "BGCS",
+        "BGDIFF",
+        "BGTC",
+        "BGEPR",
+        "BGMOA",
+        "BG203",
+        "BGPS",
+        "BGAQ",
+        "SMOG",
+        "SMOGE",
+        "27PT",
+        "27P",
+        "LCF",
+        "SOP",
+        "CPR",
+        "AC",
+        "CHARGE",
+        "SPARK",
+        "PLUGS"
+      ]
+    },
+    "TIRE": {
+      "qualifying": false,
+      "opcodes": [
+        "BALANCE",
+        "4TIRE",
+        "4TIRES",
+        "3TIRE",
+        "2TIRE",
+        "2TIRES",
+        "1TIRE",
+        "TIRE",
+        "TIRES",
+        "MB1",
+        "MB2",
+        "FLAT"
+      ]
+    },
+    "ALIGN": {
+      "qualifying": "with_repair",
+      "opcodes": [
+        "ALIGN",
+        "ALIGNR"
+      ]
+    },
+    "BATTERY": {
+      "qualifying": true,
+      "opcodes": [
+        "BATT",
+        "BATTERY",
+        "0600102",
+        "CP"
+      ]
+    },
+    "TPMS": {
+      "qualifying": true,
+      "opcodes": [
+        "TPMS"
+      ]
+    },
+    "DIAG": {
+      "qualifying": true,
+      "opcodes": [
+        "DIAG",
+        "DIAG1",
+        "CEL",
+        "NPF",
+        "VINSP-28",
+        "4417169"
+      ]
+    },
+    "BRAKES": {
+      "qualifying": false,
+      "opcodes": [
+        "FBRAKES",
+        "RBRAKES",
+        "FBRAKE",
+        "BRAKES"
+      ]
+    },
+    "REPAIR": {
+      "qualifying": true,
+      "opcodes": []
+    },
+    "OTHER": {
+      "qualifying": false,
+      "opcodes": [
+        "KEY",
+        "WINDSHIELD",
+        "84313",
+        "BODY",
+        "DET"
+      ]
+    }
+  },
+  "generic_opcodes": [
+    "1100",
+    "700",
+    "99",
+    "999",
+    "9999",
+    "DECLINED",
+    "GENERAL",
+    "MISC",
+    "NONE",
+    "NWP"
+  ],
+  "_generic_note": "Generic op codes are classified from the line description; anything not battery/TPMS/tire/maintenance/body/key counts as REPAIR. Paid 'declined' diagnosis counts (as in the Armatus grid).",
+  "_make_note": "Armatus's Nov 20 grid includes every make (Chevrolet, GMC, Pontiac, Toyota, Hyundai lines are in it), so no make filter.",
+  "_rules_source": "Line rules aligned to the Armatus SWAT grid (Statutory_Warranty_Analysis_Tool_Findlay_Cadillac_Labor_R5_11-20-2026, Audit tab, 150 lines): brakes and maintenance out; batteries, TPMS (incl. tire-sensor lines under generic op codes), diagnosis incl. paid 'declined' diag, and repairs in; key fobs, accessories, body/glass out; alignments rare.",
+  "armatus_discount_drag": 8.64,
+  "armatus_discount_drag_source": "Armatus SWAT grid Aug 6 - Sep 30, 2026: pre-discount ELR $214.47 vs post-discount $205.83 (discounts $2.7K on 317.7 hrs). Qlik line sale at Cadillac is PRE-discount (149 of 149 matched grid lines equal Armatus's pre-discount sale; no discount in RO header or misc), so the tracker subtracts this drag until a CDK discount feed is added."
+}
